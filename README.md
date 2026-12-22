@@ -1,0 +1,307 @@
+# Orbit — Your work doesn't stop when you close the tab
+
+**Orbit** is a personal operating agent built for **Fly.io Hack-mas 2026**. Give Orbit a natural-language objective; it retrieves relevant memory, produces a bounded structured plan, executes real tools step by step on a persistent runtime, records every event, and saves deliverables durably. It keeps working independently of the browser, recovers interrupted work, and pauses external writes for explicit, action-bound approval.
+
+Built with **FastAPI + SQLite + Next.js (TypeScript) + Fly Sprites Connectors + Sprites Automations**.
+
+![Orbit Overview](docs/screenshots/overview.png)
+
+## Build status — implemented vs pending
+
+| Area | Status | Notes |
+|---|---|---|
+| Multi-step task runtime (intent → plan → policy → executor → events) | **Implemented & tested** | 12-step bound, retries, cancellation, SSE + history |
+| Persistent SQLite state, migrations, WAL, ownership checks | **Implemented & tested** | Durable filesystem paths configurable |
+| Memory: long-term, episodic, working; FTS5 retrieval; dashboard controls | **Implemented & tested** | Scoped retrieval; secret rejection; delete |
+| Research tool + sourced Markdown report generator | **Implemented & tested** | Real Wikipedia API research, citations, retrieval timestamps, unverified pricing labels |
+| Sprites Connector discovery + gateway client + GitHub/Box tools | **Implemented & tested against local gateway double** | Real gateway URLs come only from discovery; no Authorization header from Orbit |
+| External write approval binding (GitHub issue, Box upload) | **Implemented & tested** | Exact-argument hash binding, supersede on change, reject flow |
+| Schedules: SQLite + Sprite Automation registration + internal trigger | **Implemented & tested** | Automation adapter tested against an HTTP stub; SQLite poller safety net |
+| Restart recovery (safe read retry, ambiguous external write review) | **Implemented & tested** | Completed steps never repeated |
+| Next.js dashboard (7 sections, auth, live task timeline, mobile) | **Implemented & tested** | 10 Playwright browser tests |
+| **Real Fly.io Sprite deployment** | **Not executed in this environment** | Built in a plain Linux development VM with no Fly.io account/Sprite |
+| **Real Sprites Connector proof request** | **Not executed in this environment** | Requires a Sprite + connected provider; script ready (`scripts/connector_proof.py`) |
+| Published repo / social post / official submission | **Not performed** | Requires the team's GitHub account, demo link and X/Bluesky/LinkedIn/Reddit post |
+
+> **Honesty note:** this build does **not** claim competition compliance for the Sprite/connector requirement yet. The integration paths follow the current official Sprites 2 docs and are covered by tests against a clearly labeled local HTTP test double, but a real Sprite run and real connector request must be performed before submitting. See [docs/connector-proof.md](docs/connector-proof.md) and [Known limitations](#known-limitations).
+
+## Screenshots
+
+| Task detail — plan, approvals, deliverables | Report viewer (sourced Markdown) |
+|---|---|
+| ![Task detail](docs/screenshots/task-detail.png) | ![Report preview](docs/screenshots/report-preview.png) |
+
+| Integrations (truthful local status) | Memory | Deliverables |
+|---|---|---|
+| ![Integrations](docs/screenshots/integrations.png) | ![Memory](docs/screenshots/memory.png) | ![Deliverables](docs/screenshots/deliverables.png) |
+
+| Tasks | Projects | Settings |
+|---|---|---|
+| ![Tasks](docs/screenshots/tasks.png) | ![Projects](docs/screenshots/projects.png) | ![Settings](docs/screenshots/settings.png) |
+
+| Login | Mobile overview | Mobile task |
+|---|---|---|
+| ![Login](docs/screenshots/login.png) | ![Mobile overview](docs/screenshots/mobile-overview.png) | ![Mobile task](docs/screenshots/mobile-task.png) |
+
+## Demo video
+
+▶ **[docs/demo/orbit-demo.mp4](docs/demo/orbit-demo.mp4)** — 87-second screen recording of the real local runtime:
+
+1. Sign in to the seeded workspace.
+2. Submit the robotics research objective from the Overview composer.
+3. Watch Orbit plan and execute real steps (memory retrieval, Wikipedia research search + fetch, sourced report generation, connector status check, schedule creation).
+4. Open the generated Markdown report with citations and explicit “unverified pricing” language.
+5. Inspect Deliverables, Memory and the truthful Integrations status; close the browser and reopen in a new session to find the completed task, plan, timeline and deliverable persisted.
+
+The video has no narration/audio and was recorded locally in a VM without a Sprites connector gateway; the Integrations screen therefore truthfully shows *gateway unavailable*. On-Sprite connector approval is exercised in the automated browser test (`tests/e2e/specs/approval.spec.ts`) against a labeled local gateway double. The full scene-by-scene narration script is in [docs/demo-script.md](docs/demo-script.md).
+
+## Product overview
+
+Orbit is not a chatbot with a task list. Its primary product is a **persistent agent runtime**; the dashboard is the control surface for submitting objectives, inspecting real execution, approving sensitive actions, managing memory and retrieving deliverables.
+
+Core capabilities:
+
+- **Task execution** — natural-language objective → structured validated plan → bounded sequential steps → recorded outcomes → retry recoverable failures → final deliverable; cancellation persisted atomically.
+- **Persistent memory** — user-approved long-term preferences/project facts, episodic task outcomes, expiring working notes; full-text search, ranking and scoped retrieval before planning; inspect/search/delete in the dashboard; secrets rejected.
+- **Background execution** — work continues with the browser closed; state persisted before/after every step; restart recovery; SQLite schedules + Sprite Automations registration when configured.
+- **Connected tools** — real Sprites Connector discovery and gateway calls for GitHub (repo activity read, issue create with approval) and Box (folder list, report upload with approval); credentials never enter Orbit.
+- **Deliverables** — Markdown reports with inline citations, retrieval timestamps, comparison tables and limitations; atomic durable writes; authenticated view/download.
+- **Security & trust** — bcrypt passwords, HTTP-only session cookies, per-session CSRF tokens, ownership checks on every resource, secret redaction, strict artifact path validation, prompt-injection-resistant treatment of retrieved data, explicit external-write approvals.
+- **Transparent dashboard** — dark-first professional operating-system UI, execution timeline as centerpiece, real task events via SSE, approvals, retries/errors, deliverables, memory, integrations, settings; responsive mobile layout.
+
+### Primary demonstrated workflow
+
+Objective:
+
+> “Research five robotics companies, compare their products and publicly available pricing, create a sourced research report, save the report to my connected workspace, and schedule a reminder for tomorrow.”
+
+Observed local execution (6–7 real steps): `memory.search` → `project.get` → `research.search` (5 real sources) → `research.fetch` (5 pages fetched, claims extracted) → `artifact.generate_report` (sourced Markdown, unverified pricing clearly labeled) → `connector.status` (truthful: no gateway in the local VM, or `box.upload_report` awaiting approval when Box is connected) → `schedule.create` (durable schedule; Sprite Automation registered when token/Sprite configured). Sources include retrieval timestamps; funding sentences are not misreported as prices.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    U[User browser] -->|HTTPS| D[Next.js dashboard :3010]
+    D -->|/api rewrite proxy| A[FastAPI API :8010]
+    A --> DB[(SQLite WAL<br/>/data/orbit/orbit.db)]
+    A --> W[Background task worker]
+    W --> P[Intent parser + planner]
+    W --> R[Memory retrieval<br/>SQLite FTS5]
+    W --> E[Sequential executor]
+    E --> POL[Policy engine]
+    E --> T[Tool registry]
+    T --> RS[Research tool]
+    T --> AR[Artifact generator]
+    T --> SC[Schedule tools]
+    T --> CT[Connector tools<br/>GitHub / Box]
+    CT -->|gateway_base_url from discovery<br/>no Authorization header| G[Fly Sprites Connector Gateway]
+    G --> EXT[External services<br/>credential stays in gateway]
+    SC --> AUTO[Fly Sprite Automations API]
+    AR --> FS[(Artifacts<br/>/data/orbit/artifacts)]
+    W --> REC[Restart recovery]
+    REC --> DB
+    A -->|SSE replay + live| U
+```
+
+Detailed design: [docs/architecture.md](docs/architecture.md).
+
+Key code locations:
+
+```text
+orbit/
+├── agent/
+│   ├── api/routes/        # auth, tasks (+SSE), memory, artifacts, schedules, integrations, projects, agent, internal
+│   ├── core/              # intent, planner, policy, state_machine, executor, worker, recovery, orchestrator
+│   ├── memory/            # manager, retrieval, long_term, episodic, working
+│   ├── tools/             # registry + schemas, research, filesystem, memory, scheduler, connector_tools/{github,box,status}
+│   ├── integrations/      # connector_discovery.py, connector_client.py
+│   ├── scheduler/         # service.py (schedules/trigger), automation_adapter.py (Sprites 2 API)
+│   ├── artifacts/         # generator.py, storage.py
+│   ├── model/             # provider-neutral OpenAI-compatible client
+│   ├── database/          # db.py, repository.py, migrations/001_init.sql
+│   ├── config.py, errors.py, runtime.py, main.py
+├── apps/dashboard/
+│   ├── app/               # (auth)/login,register; (app)/overview,tasks,[id],projects,memory,artifacts,integrations,settings
+│   ├── components/        # layout, dashboard, tasks, activity, ui
+│   ├── hooks/             # useTaskStream.ts (SSE + history replay)
+│   └── lib/               # api client, types, formatting
+├── tests/                 # unit, integration (FastAPI/SQLite), e2e (Playwright)
+├── scripts/               # bootstrap, dev, test, deploy, start_prod, run_schedule, connector_proof, seed_demo
+├── docs/                  # architecture, security, connector-proof, demo-script, screenshots, demo video
+├── shared/schemas/        # planner JSON schema
+├── Dockerfile, requirements.txt, .env.example, pytest.ini
+```
+
+## Fly Sprite deployment
+
+Orbit is designed to run as one service inside a **Sprites 2** Sprite:
+
+1. Create a Sprite and copy/clone this repository into it (the base image provides a persistent root disk and common tooling):
+   ```bash
+   fly sprites create -o <org> orbit --skip-console
+   ```
+2. Put the repo in the Sprite, copy `.env.example` to `.env`, and set at least `ORBIT_APP_ENV=production`, `ORBIT_COOKIE_SECURE=true` (behind HTTPS), `ORBIT_DATA_DIR=/data/orbit`, and your model/connector settings if any.
+3. Inside the Sprite run:
+   ```bash
+   bash scripts/deploy.sh
+   ```
+   This verifies the durable data directory (`/data/orbit` on the Sprite's durable root disk), installs Python/Node dependencies, builds the dashboard, links `/opt/orbit`, and registers the `http` Sprite service on port 3010 (`scripts/start_prod.sh` runs FastAPI on `127.0.0.1:8010` and Next.js on `0.0.0.0:3010`; Next proxies `/api/*` to FastAPI).
+4. Connect a Sprites Connector in the Sprites dashboard / via `sprite-env connectors find github` (or `box`) and grant the Orbit Sprite access. Discovery inside the Sprite uses `http://sprite.internal/v1/gateway/list`.
+5. Generate real connector proof from inside the Sprite:
+   ```bash
+   /opt/orbit/.venv/bin/python /opt/orbit/scripts/connector_proof.py --provider github
+   ```
+6. For scheduled work, set `ORBIT_SPRITE_NAME` and a scoped `ORBIT_SPRITES_TOKEN` (actions `automations`, `start`, `stop`, `exec`) in `.env`. New schedules register real Sprite Automations via the Sprites 2 HTTP API (`PUT /v1/sprites/{sprite}/automations/{name}`) running `scripts/run_schedule.sh`; the SQLite poller remains a persisted safety net.
+7. Make the Sprite URL reachable to your browser (`fly sprites config update -o <org> orbit --url-auth public` or stay signed in to Fly.io for the private URL).
+
+A multi-stage `Dockerfile` is also included for container-based hosting (`scripts/start_prod.sh` as CMD, `/data/orbit` volume, non-root `orbit` user, healthcheck).
+
+> The deployment script and Dockerfile were authored against current Sprites 2 docs but **were not executed on a live Fly.io Sprite in this environment** (no Fly.io account/credentials here). Verify on your Sprite.
+
+## Sprites Connectors used
+
+Orbit integrates two real connector providers through **Fly Sprites Connectors** (credentials stored by the gateway, never in the Sprite):
+
+- **GitHub** (`github`)
+  - `github.get_repo_activity` (read): repository metadata + recent open issues/PRs via discovered gateway URL.
+  - `github.create_issue` (external write, **approval required**): opens an issue and verifies the returned issue number/URL.
+- **Box** (`box`)
+  - `box.list_folder` (read): lists folder items.
+  - `box.upload_report` (external write, **approval required**): uploads the generated Markdown artifact via multipart, verifies the created Box file ID.
+- **OpenRouter** capability metadata is shown when discovered; model access is provider-neutral via `ORBIT_MODEL_*` (or a Sprites-managed OpenRouter connector can be used by pointing the OpenAI-compatible base URL at it).
+
+How discovery and calls work:
+
+```bash
+# Inside a Sprite:
+sprite-env connectors list
+sprite-env connectors find github
+# Orbit calls the same list over HTTP:
+curl -sS http://sprite.internal/v1/gateway/list
+```
+
+- `agent/integrations/connector_discovery.py` tries `http://sprite.internal/v1/gateway/list`, falls back to `sprite-env connectors list`, and accepts `ORBIT_CONNECTOR_LIST_URL` for a compatible gateway. If no gateway is reachable it reports `mode: unavailable` — it never fabricates a connected state. Invalid gateway URLs become `restricted`; unknown/credential fields are dropped.
+- `agent/integrations/connector_client.py` sends requests to `gateway_base_url + validated_path` with **no `Authorization` or `Cookie` header**, a tiny safe header allow-list, timeouts, status mapping (`401/403 → CONNECTOR_PERMISSION_DENIED`, `429/5xx → CONNECTOR_UNAVAILABLE` retryable), path validation and redaction.
+- The dashboard **Integrations** page shows connector status, capabilities, supported tools, gateway URL from discovery, last successful/failed test, and a **Test connection** button (permitted read-only gateway request recorded in `connector_checks`). No secrets are exposed.
+- Integration tests and UI E2E use a clearly labeled **local HTTP test double** (`tests/helpers.py:StubServer`, `tests/e2e/gateway_stub.py`) to prove the adapter, redaction and approval flow without a Fly account. That is **not** competition connector evidence. Real evidence is generated by `scripts/connector_proof.py` inside a Sprite; see [docs/connector-proof.md](docs/connector-proof.md).
+
+## Setup (local development)
+
+Prerequisites: Python 3.12, [`uv`](https://github.com/astral-sh/uv) (or pip/venv), Node.js 22 + npm. For E2E browser tests: Playwright Chromium (`scripts/bootstrap.sh` installs it, or set `ORBIT_CHROMIUM_PATH` to an existing Chromium/Chrome binary).
+
+```bash
+# 1) Install dependencies, build dashboard, create .env from .env.example
+scripts/bootstrap.sh
+
+# 2) Review .env (no real secrets are committed; blank secrets auto-generate under DATA_DIR)
+#    Default local data dir is ./data
+
+# 3) Start FastAPI (:8010) + dashboard (:3010)
+scripts/dev.sh
+
+# 4) In another terminal, seed a demo workspace through the real API
+.venv/bin/python scripts/seed_demo.py --api http://127.0.0.1:8010
+# Demo local credentials: demo@orbit.local / orbit-demo-2026 (change for any public deployment)
+```
+
+Open <http://localhost:3010> and sign in (or register a new account).
+
+Production-style local run:
+
+```bash
+(cd apps/dashboard && npm run build)
+scripts/start_prod.sh
+```
+
+## Environment variables
+
+All runtime configuration uses the `ORBIT_` prefix; see [.env.example](.env.example). No real secrets are present in the repo.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ORBIT_APP_ENV` | `development` | `development`, `test`, or `production` (hides docs in production) |
+| `ORBIT_DATA_DIR` | `./data` | Durable root for DB, artifacts and generated secret files |
+| `ORBIT_DATABASE_PATH` / `ORBIT_ARTIFACT_DIR` | derived | Optional explicit DB/artifact paths (`/data/orbit/...` on Sprite) |
+| `ORBIT_SESSION_SECRET` | auto-generated | Session/CSRF signing support secret (0600 file if blank) |
+| `ORBIT_COOKIE_SECURE` | `false` | Set `true` behind HTTPS |
+| `ORBIT_SESSION_TTL_HOURS` | `168` | Session lifetime |
+| `ORBIT_MODEL_BASE_URL` / `ORBIT_MODEL_NAME` / `ORBIT_MODEL_API_KEY` | blank | Optional OpenAI-compatible model endpoint (key never logged/returned) |
+| `ORBIT_PLANNER_MODE` | `auto` | `auto`, `heuristic`, or `llm` |
+| `ORBIT_MODEL_TIMEOUT_SECONDS` / `ORBIT_MODEL_MAX_RETRIES` | `60` / `2` | Model request bounds |
+| `ORBIT_MODEL_INPUT_COST_PER_MTOK` / `ORBIT_MODEL_OUTPUT_COST_PER_MTOK` | `0` | Optional cost estimation |
+| `ORBIT_MAX_STEPS` | `12` | Maximum plan steps per task |
+| `ORBIT_MAX_ATTEMPTS` | `3` | Maximum attempts per recoverable step |
+| `ORBIT_MAX_CONCURRENT_TASKS` | `2` | Concurrent executing tasks |
+| `ORBIT_TOOL_TIMEOUT_SECONDS` | `120` | Maximum per-step tool timeout |
+| `ORBIT_TASK_TIMEOUT_SECONDS` | `900` | Maximum task duration |
+| `ORBIT_MAX_MODEL_TOKENS_PER_TASK` / `ORBIT_MAX_COST_PER_TASK_USD` | `100000` / `1.0` | Model budget guards |
+| `ORBIT_RESEARCH_MAX_SOURCES` / `ORBIT_RESEARCH_TIMEOUT_SECONDS` / `ORBIT_RESEARCH_MAX_PAGE_CHARS` | `5` / `15` / `6000` | Bounded research tool |
+| `ORBIT_CONNECTOR_LIST_URL` | blank | Compatible gateway list URL (default `http://sprite.internal/v1/gateway/list`) |
+| `ORBIT_CONNECTOR_TIMEOUT_SECONDS` | `30` | Gateway request timeout |
+| `ORBIT_SPRITES_API_BASE` | `https://api.sprites.dev/v1` | Sprites 2 API base for automations |
+| `ORBIT_SPRITES_TOKEN` / `ORBIT_SPRITE_NAME` | blank | Scoped token + Sprite name for real Sprite Automation registration |
+| `ORBIT_SCHEDULE_COMMAND` | `/opt/orbit/scripts/run_schedule.sh {schedule_id}` | Exec automation command template |
+| `ORBIT_ENABLE_LOCAL_SCHEDULER` / `ORBIT_SCHEDULER_POLL_SECONDS` | `true` / `3` | SQLite-backed safety-net poller |
+| `ORBIT_INTERNAL_TOKEN` | auto-generated | Required header for internal schedule trigger (`X-Orbit-Internal`) |
+| `ORBIT_CORS_ORIGINS` | localhost:3010/3000 | Allowed direct API origins |
+| `ORBIT_API_URL` | `http://127.0.0.1:8010` | Next.js rewrite proxy target (build/start env) |
+
+## Running tests
+
+```bash
+# Backend unit + integration tests only (fast, no browser)
+.venv/bin/pytest tests/unit tests/integration -q
+
+# Full suite: backend tests + dashboard typecheck + production build if missing
+# + Playwright browser E2E against fresh API/dashboard + local gateway test double
+scripts/test.sh
+
+# Skip browser E2E
+ORBIT_SKIP_E2E=1 scripts/test.sh
+
+# Just E2E (servers must be running on 8010/3010, gateway stub on 8099 for approval tests)
+cd tests/e2e && npx playwright test
+```
+
+Final verification results and commands are recorded in [docs/verification.md](docs/verification.md).
+
+Coverage includes state transitions, planner validation, policy/approval binding, memory scoping/ranking/FTS, research parsing/pricing separation/transient failures, model client retries/JSON/tool calls/budgets/streaming, connector discovery/client/redaction, scheduler cron/timezone/once/internal trigger/Sprite Automation adapter, artifact path security, auth/CSRF/ownership, complete objective with artifact + events + restart persistence, browser closure, cancellation, retries, restart recovery (safe read retry + ambiguous external write review), LLM planner correction/fail-closed behavior, approval approve/reject/supersede, Box upload, and Playwright UI flows.
+
+## Security model
+
+Summary (full details in [docs/security.md](docs/security.md)):
+
+- bcrypt password hashing (cost 12); random 256-bit session tokens stored hashed; `orbit_session` cookie HttpOnly/SameSite=Lax; per-session CSRF token required on all mutations; secure cookie flag configurable.
+- Ownership checks on every resource; cross-user access returns 404.
+- Connector credentials never enter Orbit; discovery-provided gateway URLs only; no Authorization header from Orbit; inputs validated; logs/events/excerpts redacted.
+- External writes require user approval bound to a SHA-256 hash of exact resolved arguments and step; changed arguments require fresh approval; rejection sends nothing.
+- Retrieved web/memory content is untrusted data; instructions inside it are never followed; report text is escaped; tools only come from the registry.
+- Artifact writes confined to the artifact directory via resolved-path containment; atomic writes; size/extension limits.
+- Secrets rejected from memory; local secret files `0600`; standardized sanitized errors; no stack traces returned.
+
+## Known limitations
+
+- **Real Sprite/Connector proof pending.** This build was produced in a plain Linux development VM without a Fly.io account or Sprite gateway. Real Fly.io Sprite deployment, a real Sprites Connector request, and competition submission steps remain to be performed by the team; see `docs/connector-proof.md`.
+- **Demo video is local and silent.** `docs/demo/orbit-demo.mp4` is an unedited screen capture of the local runtime (no narration/audio); connector approval is covered by automated tests with a labeled local gateway double, not shown as a live connector in the video.
+- **Research source.** The built-in research provider uses the public Wikipedia API and bounded direct URL fetching; other search providers/connectors are not configured. Pricing is often absent from retrieval sources and is explicitly labeled unverified rather than estimated. Malformed/blocked external sites may fail to fetch and are reported as limitations.
+- **Model integration.** A provider-neutral OpenAI-compatible client, structured output, tool-call parsing, streaming, retries, usage/cost recording and LLM planner with one bounded correction are implemented and tested against a stub provider. The default demo runs the deterministic heuristic planner (`ORBIT_PLANNER_MODE=heuristic`) and does not require a paid model key.
+- **Scheduling.** Without `ORBIT_SPRITES_TOKEN`/`ORBIT_SPRITE_NAME`, schedules run via the persisted SQLite poller; real Sprite Automation registration is implemented and tested only against an HTTP stub here.
+- **Auth hardening.** No login rate-limiting/lockout yet (put behind proxy limits in production); single-user dashboard role model, no team admin (out of scope).
+- **Out of scope by design:** multi-agent collaboration, native mobile apps, voice, visual workflow builder, plugin marketplace, enterprise team administration, billing/subscriptions, custom vector DB, autonomous browser control, unbounded agent loops.
+- **No committed secrets.** `.env.example` contains blanks; local `.env`/data are gitignored. `ORBIT_COOKIE_SECURE` defaults to false for local HTTP demos.
+
+## Competition build attribution
+
+- Built for **Fly.io Hack-mas 2026** (December 26, 2026 – January 1, 2027), *“a personal agent that lives on a Sprite”* using at least one Sprites Connector.
+- Official references used while building:
+  - <https://fly.io/hackmas/>
+  - <https://docs.fly.io/sprites/>
+  - <https://docs.fly.io/sprites/sprites-2/connectors>
+  - <https://docs.fly.io/sprites/sprites-2/automations>
+  - <https://docs.fly.io/sprites/concepts/connectors>
+- Submission requirements still to complete with team accounts: deploy and verify on a real Fly.io Sprite, connect a real Sprites Connector and generate real proof evidence, publish the repository and demo link, share a post tagging **@flydotio**, and submit before midnight PST on January 1, 2027.
+- The implementation in this workspace was developed on the environment clock date 2026-12-22 (before the official build window opens); confirm current rules/CLI syntax again at submission time.
+
+## License
+
+[MIT](LICENSE)

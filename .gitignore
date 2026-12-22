@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Local runtime data and secrets (never commit)
+data/
+.orbit-data/
+*.db
+*.db-wal
+*.db-shm
+*.db.bak-*
+.env
+*.token
+.session_secret
+.internal_token
+
+# Node / Next.js
+node_modules/
+apps/dashboard/.next/
+apps/dashboard/out/
+apps/dashboard/next-env.d.ts
+apps/dashboard/.turbo/
+
+# Tests / artifacts
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+/tmp/
+*.log
+
+*.tsbuildinfo

@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-ink-950 font-sans text-zinc-100 antialiased;
+  background-image:
+    radial-gradient(900px 420px at 18% -8%, rgba(124, 58, 237, 0.12), transparent 62%),
+    radial-gradient(700px 380px at 92% 0%, rgba(99, 102, 241, 0.07), transparent 58%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.35);
+  color: #fff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+}
+
+@layer components {
+  .orbit-card {
+    @apply rounded-xl border border-white/[0.07] bg-ink-850/80 shadow-card backdrop-blur-sm;
+  }
+  .orbit-input {
+    @apply w-full rounded-lg border border-white/10 bg-ink-900/80 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition focus:border-accent-500/60 focus:ring-2 focus:ring-accent-500/15 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .orbit-label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-[0.08em] text-zinc-500;
+  }
+  .orbit-link {
+    @apply text-zinc-300 underline decoration-white/15 underline-offset-4 transition hover:text-white hover:decoration-accent-400/60;
+  }
+  .orbit-chip {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-[11px] font-medium text-zinc-400;
+  }
+  .orbit-json {
+    @apply overflow-x-auto rounded-lg border border-white/[0.06] bg-ink-950/80 p-3 font-mono text-[11px] leading-relaxed text-zinc-400;
+  }
+}
+
+/* Markdown report rendering */
+.markdown-report {
+  @apply text-sm leading-7 text-zinc-300;
+}
+.markdown-report h1 {
+  @apply mb-4 mt-1 text-2xl font-semibold tracking-tight text-white;
+}
+.markdown-report h2 {
+  @apply mb-3 mt-8 border-b border-white/[0.07] pb-2 text-lg font-semibold tracking-tight text-white;
+}
+.markdown-report h3 {
+  @apply mb-2 mt-6 text-base font-semibold text-zinc-100;
+}
+.markdown-report p {
+  @apply my-3;
+}
+.markdown-report ul {
+  @apply my-3 list-disc space-y-1.5 pl-5;
+}
+.markdown-report ol {
+  @apply my-3 list-decimal space-y-1.5 pl-5;
+}
+.markdown-report blockquote {
+  @apply my-4 border-l-2 border-accent-500/50 bg-accent-500/[0.06] py-2 pl-4 pr-3 text-sm text-zinc-300;
+}
+.markdown-report a {
+  @apply text-accent-300 underline decoration-accent-400/40 underline-offset-2 hover:text-accent-200;
+}
+.markdown-report table {
+  @apply my-4 w-full border-collapse overflow-hidden rounded-lg text-xs;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-report th {
+  @apply border border-white/10 bg-white/[0.04] px-3 py-2 text-left font-semibold text-zinc-200;
+}
+.markdown-report td {
+  @apply border border-white/[0.07] px-3 py-2 align-top text-zinc-300;
+}
+.markdown-report code {
+  @apply rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[12px] text-accent-200;
+}
+.markdown-report hr {
+  @apply my-6 border-white/10;
+}

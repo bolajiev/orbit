@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Orbit Planner Output",
+  "description": "Structured plan schema accepted by Orbit's planner. Only tools registered in the runtime tool registry may be selected; risk and retry limits are normalized by the registry/policy engine after parsing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["objective", "deliverable", "steps"],
+  "properties": {
+    "objective": { "type": "string", "minLength": 3, "maxLength": 400 },
+    "deliverable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title"],
+      "properties": {
+        "type": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "tool", "arguments"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^step_[0-9]{2}$" },
+          "description": { "type": "string", "minLength": 3, "maxLength": 300 },
+          "tool": { "type": "string", "minLength": 2, "maxLength": 80 },
+          "arguments": { "type": "object" },
+          "expected_output": { "type": "string", "maxLength": 300 },
+          "depends_on": { "type": "array", "items": { "type": "string", "pattern": "^step_[0-9]{2}$" } },
+          "risk": { "enum": ["read", "local_write", "external_write", "destructive"] },
+          "max_attempts": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 600 }
+        }
+      }
+    },
+    "notes": { "type": "array", "maxItems": 6, "items": { "type": "string" } }
+  }
+}
