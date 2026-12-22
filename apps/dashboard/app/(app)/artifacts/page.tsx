@@ -86,7 +86,7 @@ export default function ArtifactsPage() {
           {artifacts.map((artifact) => (
             <Card key={artifact.id} className="p-4 sm:p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent-400/20 bg-accent-500/[0.08] text-accent-300">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[4px] border border-accent-400/20 bg-accent-500/[0.08] text-accent-300">
                   <FileText className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -127,7 +127,7 @@ export default function ArtifactsPage() {
                   </Button>
                   <a
                     href={`/api/artifacts/${artifact.id}/download`}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-accent-400/25 bg-accent-500/[0.08] px-3 text-xs font-medium text-accent-100 transition hover:bg-accent-500/15"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-[3px] border border-accent-400/25 bg-accent-500/[0.08] px-3 text-xs font-medium text-accent-100 transition hover:bg-accent-500/15"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Download

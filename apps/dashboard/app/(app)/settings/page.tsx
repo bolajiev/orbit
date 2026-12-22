@@ -217,7 +217,7 @@ export default function SettingsPage() {
                   ].map((item) => (
                     <div
                       key={item.label}
-                      className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2.5"
+                      className="rounded-[3px] border border-white/[0.06] bg-white/[0.02] px-3 py-2.5"
                     >
                       <div className="text-[10px] uppercase tracking-[0.08em] text-zinc-600">
                         {item.label}
@@ -289,7 +289,7 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            <div className="flex items-center gap-2 rounded-xl border border-white/[0.05] bg-white/[0.02] px-4 py-3 text-[11px] text-zinc-500">
+            <div className="flex items-center gap-2 rounded-[4px] border border-white/[0.05] bg-white/[0.02] px-4 py-3 text-[11px] text-zinc-500">
               <Sparkles className="h-3.5 w-3.5 text-accent-300" />
               Orbit — your work doesn&apos;t stop when you close the tab.
             </div>

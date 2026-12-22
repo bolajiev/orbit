@@ -74,7 +74,7 @@ export function ArtifactPreviewModal({
           <Spinner /> Loading report…
         </div>
       ) : content ? (
-        <div className="max-h-[70vh] overflow-y-auto rounded-lg border border-white/[0.06] bg-ink-950/60 px-5 py-4">
+        <div className="max-h-[70vh] overflow-y-auto rounded-[3px] border border-white/[0.06] bg-ink-950/60 px-5 py-4">
           <MarkdownView content={content} />
         </div>
       ) : null}
@@ -86,7 +86,7 @@ export function ArtifactPreviewModal({
           </div>
           <a
             href={`/api/artifacts/${artifact.id}/download`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[3px] border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08]"
           >
             <Download className="h-3.5 w-3.5" />
             Download Markdown

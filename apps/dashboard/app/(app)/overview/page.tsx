@@ -167,16 +167,20 @@ export default function OverviewPage() {
             return (
               <div key={stat.label} className="orbit-card p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[11.5px] font-medium text-bone-500">{stat.label}</span>
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.07em] text-bone-500">
+                    {stat.label}
+                  </span>
                   <Icon className="h-3.5 w-3.5 text-bone-600" />
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="font-display text-[2.35rem] font-normal leading-none text-bone-50">
+                  <span className="type-wide text-[2.2rem] uppercase text-bone-50">
                     {loading ? "…" : stat.value}
                   </span>
-                  {stat.live ? <Dot className="bg-accent-300" pulse /> : null}
+                  {stat.live ? <Dot className="bg-signal-500" pulse /> : null}
                 </div>
-                <div className="mt-2 truncate text-[11.5px] text-bone-500">{stat.detail}</div>
+                <div className="mt-2 truncate font-mono text-[10px] uppercase tracking-[0.02em] text-bone-500">
+                  {stat.detail}
+                </div>
               </div>
             );
           })}
@@ -298,7 +302,7 @@ export default function OverviewPage() {
                         key={artifact.id}
                         className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
                       >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent-400/20 bg-accent-500/[0.08] text-accent-300">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] border border-accent-400/20 bg-accent-500/[0.08] text-accent-300">
                           <FileText className="h-4 w-4" />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -315,13 +319,13 @@ export default function OverviewPage() {
                         </div>
                         <Link
                           href={`/artifacts?artifact=${artifact.id}`}
-                          className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 transition hover:border-accent-400/30 hover:text-white"
+                          className="rounded-[3px] border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 transition hover:border-accent-400/30 hover:text-white"
                         >
                           View
                         </Link>
                         <a
                           href={`/api/artifacts/${artifact.id}/download`}
-                          className="hidden rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/[0.05] hover:text-zinc-200 sm:inline-flex"
+                          className="hidden rounded-[3px] p-1.5 text-zinc-500 transition hover:bg-white/[0.05] hover:text-zinc-200 sm:inline-flex"
                           title="Download deliverable"
                         >
                           <Download className="h-3.5 w-3.5" />
@@ -413,7 +417,7 @@ export default function OverviewPage() {
                     {upcoming.map((schedule) => (
                       <div
                         key={schedule.id}
-                        className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3"
+                        className="rounded-[3px] border border-white/[0.06] bg-white/[0.02] p-3"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">

@@ -188,7 +188,7 @@ export default function IntegrationsPage() {
             >
               <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/25 bg-emerald-400/[0.1] text-emerald-300">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-emerald-400/25 bg-emerald-400/[0.1] text-emerald-300">
                     <PlugZap className="h-4 w-4" />
                   </div>
                   <div>
@@ -219,7 +219,7 @@ export default function IntegrationsPage() {
             <Card className="border-amber-400/20 bg-gradient-to-r from-amber-400/[0.05] to-ink-850/90">
               <CardContent className="p-5">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-400/[0.1] text-amber-300">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-amber-400/25 bg-amber-400/[0.1] text-amber-300">
                     <AlertTriangle className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
@@ -231,14 +231,14 @@ export default function IntegrationsPage() {
                         "Discovery did not find an available connector gateway. Orbit reports this truthfully and does not fabricate a connected state."}
                     </p>
                     <div className="mt-3 grid gap-2 text-[11px] text-zinc-400 sm:grid-cols-3">
-                      <div className="rounded-lg border border-white/[0.06] bg-ink-950/40 p-2.5">
+                      <div className="rounded-[3px] border border-white/[0.06] bg-ink-950/40 p-2.5">
                         <div className="mb-1 flex items-center gap-1.5 font-medium text-zinc-300">
                           <Terminal className="h-3 w-3" /> 1 · Run on a Sprite
                         </div>
                         Orbit must execute inside a Fly.io Sprite so{" "}
                         <code className="font-mono">sprite.internal</code> is reachable.
                       </div>
-                      <div className="rounded-lg border border-white/[0.06] bg-ink-950/40 p-2.5">
+                      <div className="rounded-[3px] border border-white/[0.06] bg-ink-950/40 p-2.5">
                         <div className="mb-1 flex items-center gap-1.5 font-medium text-zinc-300">
                           <Plug className="h-3 w-3" /> 2 · Discover connectors
                         </div>
@@ -247,7 +247,7 @@ export default function IntegrationsPage() {
                         </code>{" "}
                         — connect the provider and grant this Sprite access in the Sprites dashboard.
                       </div>
-                      <div className="rounded-lg border border-white/[0.06] bg-ink-950/40 p-2.5">
+                      <div className="rounded-[3px] border border-white/[0.06] bg-ink-950/40 p-2.5">
                         <div className="mb-1 flex items-center gap-1.5 font-medium text-zinc-300">
                           <KeyRound className="h-3 w-3" /> 3 · Gateway auth
                         </div>
@@ -273,7 +273,7 @@ export default function IntegrationsPage() {
                 <Card key={provider.name} className="flex flex-col">
                   <CardHeader className="pb-3">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-zinc-200">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-white/[0.08] bg-white/[0.03] text-zinc-200">
                         <Icon className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
@@ -328,7 +328,7 @@ export default function IntegrationsPage() {
                       </div>
                     ) : null}
                     {connected && entry?.gateway_base_url ? (
-                      <div className="rounded-lg border border-white/[0.06] bg-ink-950/50 px-3 py-2">
+                      <div className="rounded-[3px] border border-white/[0.06] bg-ink-950/50 px-3 py-2">
                         <div className="orbit-label mb-1">Gateway URL (from discovery)</div>
                         <div className="break-all font-mono text-[10px] leading-relaxed text-zinc-400">
                           {entry.gateway_base_url}
@@ -375,7 +375,7 @@ export default function IntegrationsPage() {
                       {fb ? (
                         <div
                           className={cn(
-                            "rounded-lg border px-2.5 py-2 text-[11px] leading-relaxed",
+                            "rounded-[3px] border px-2.5 py-2 text-[11px] leading-relaxed",
                             fb.ok
                               ? "border-emerald-400/20 bg-emerald-400/[0.05] text-emerald-200/90"
                               : "border-rose-400/20 bg-rose-400/[0.05] text-rose-200/90",
@@ -412,7 +412,7 @@ export default function IntegrationsPage() {
 
           <Card>
             <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent-400/20 bg-accent-500/[0.08] text-accent-300">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-accent-400/20 bg-accent-500/[0.08] text-accent-300">
                 <ShieldCheck className="h-4 w-4" />
               </div>
               <div className="min-w-0">

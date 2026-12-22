@@ -8,13 +8,19 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-7 flex flex-col gap-4 border-b border-white/[0.09] pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="font-display text-[2.5rem] font-normal leading-[0.98] tracking-[-0.01em] text-bone-50 sm:text-[2.85rem]">
+        <div className="mb-2 flex items-center gap-2">
+          <span className="h-2.5 w-2.5 bg-signal-500" aria-hidden="true" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-bone-500">
+            Orbit / {title.toLowerCase()}
+          </span>
+        </div>
+        <h1 className="type-wide text-[2.35rem] uppercase text-bone-50 sm:text-[2.85rem]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-2.5 max-w-2xl text-[13.5px] leading-relaxed text-bone-400">
+          <p className="mt-3 max-w-2xl text-[13.5px] leading-relaxed text-bone-400">
             {description}
           </p>
         ) : null}
@@ -33,13 +39,13 @@ export function ErrorBanner({
 }) {
   if (!message) return null;
   return (
-    <div className="flex items-start justify-between gap-3 rounded-[10px] border border-rose-400/25 bg-rose-500/[0.07] px-3.5 py-2.5 text-xs leading-relaxed text-rose-200">
+    <div className="flex items-start justify-between gap-3 rounded-[3px] border border-rose-400/35 bg-rose-500/[0.08] px-3.5 py-2.5 text-xs leading-relaxed text-rose-200">
       <span className="break-words">{message}</span>
       {onDismiss ? (
         <button
           type="button"
           onClick={onDismiss}
-          className="shrink-0 text-rose-300/70 transition hover:text-rose-100"
+          className="shrink-0 font-mono text-[10px] uppercase text-rose-300/80 transition hover:text-rose-100"
         >
           Dismiss
         </button>

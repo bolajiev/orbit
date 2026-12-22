@@ -48,7 +48,7 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         className={cn(
-          "relative my-8 w-full animate-fade-in rounded-xl border border-white/10 bg-ink-850 shadow-2xl",
+          "relative my-8 w-full animate-fade-in rounded-[4px] border border-white/10 bg-ink-850 shadow-2xl",
           wide ? "max-w-4xl" : "max-w-lg",
           className,
         )}
@@ -61,7 +61,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-zinc-500 transition hover:bg-white/[0.06] hover:text-zinc-200"
+            className="rounded-[3px] p-1 text-zinc-500 transition hover:bg-white/[0.06] hover:text-zinc-200"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" />

@@ -310,7 +310,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
               {detail.execution_mode}
             </span>
           </div>
-          <h1 className="max-w-4xl break-words font-display text-[2.1rem] font-normal leading-[1.04] tracking-[-0.01em] text-bone-50 sm:text-[2.6rem]">
+          <h1 className="max-w-4xl break-words font-wide text-[1.85rem] font-extrabold leading-[1.06] tracking-[-0.025em] text-bone-50 sm:text-[2.25rem]">
             {detail.objective}
           </h1>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500">
@@ -366,12 +366,12 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
             <Card className="border-amber-400/25 bg-gradient-to-b from-amber-400/[0.07] to-ink-850/90">
               <CardContent className="p-5">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-400/30 bg-amber-400/[0.1] text-amber-300">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-amber-400/30 bg-amber-400/[0.1] text-amber-300">
                     <ShieldAlert className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-display text-[1.85rem] font-normal leading-none text-amber-50">Approval required</h2>
+                      <h2 className="type-wide text-[1.75rem] uppercase text-amber-50">Approval required</h2>
                       <Badge className="border-amber-400/25 bg-amber-400/[0.08] text-amber-200">
                         External write
                       </Badge>
@@ -443,11 +443,11 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
             <Card className="border-emerald-400/20 bg-gradient-to-b from-emerald-400/[0.06] to-ink-850/90">
               <CardContent className="p-5">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/25 bg-emerald-400/[0.1] text-emerald-300">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-emerald-400/25 bg-emerald-400/[0.1] text-emerald-300">
                     <CheckCircle2 className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="font-display text-[1.95rem] font-normal leading-none text-emerald-50">Task completed</h2>
+                    <h2 className="type-wide text-[1.85rem] uppercase text-emerald-50">Task completed</h2>
                     <p className="mt-1.5 break-words text-sm leading-relaxed text-zinc-200">
                       {detail.result_summary || "Orbit completed this objective."}
                     </p>
@@ -476,11 +476,11 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
             <Card className="border-rose-400/25 bg-gradient-to-b from-rose-400/[0.06] to-ink-850/90">
               <CardContent className="p-5">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-400/25 bg-rose-400/[0.1] text-rose-300">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-rose-400/25 bg-rose-400/[0.1] text-rose-300">
                     <XCircle className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="font-display text-[1.95rem] font-normal leading-none text-rose-50">
+                    <h2 className="type-wide text-[1.85rem] uppercase text-rose-50">
                       Task failed{" "}
                       {detail.error_code ? (
                         <code className="ml-1 rounded border border-rose-400/20 bg-rose-500/[0.08] px-1.5 py-0.5 font-mono text-[10px] text-rose-200">
@@ -503,11 +503,11 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
           {status === "cancelled" ? (
             <Card className="border-white/[0.08]">
               <CardContent className="flex items-start gap-3 p-5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-400">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-white/10 bg-white/[0.04] text-zinc-400">
                   <Ban className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="font-display text-[1.95rem] font-normal leading-none text-bone-100">Task cancelled</h2>
+                  <h2 className="type-wide text-[1.85rem] uppercase text-bone-100">Task cancelled</h2>
                   <p className="mt-1 text-xs leading-relaxed text-zinc-500">
                     Cancellation was acknowledged at {formatDateTime(detail.completed_at)}. No new
                     steps started after cancellation; any in-flight call was marked cancelled.
@@ -526,7 +526,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                   What Orbit understood before planning. The parser never executes tools.
                 </p>
               </div>
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.025] text-zinc-500">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-[3px] border border-white/[0.07] bg-white/[0.025] text-zinc-500">
                 <Target className="h-3.5 w-3.5" />
               </span>
             </CardHeader>
@@ -578,7 +578,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                     </div>
                   ) : null}
                   {interpreted.ambiguities?.length ? (
-                    <div className="rounded-lg border border-sky-400/20 bg-sky-400/[0.04] px-3 py-2 text-xs text-sky-200/90">
+                    <div className="rounded-[3px] border border-sky-400/20 bg-sky-400/[0.04] px-3 py-2 text-xs text-sky-200/90">
                       <span className="font-medium">Clarification notes:</span>{" "}
                       {interpreted.ambiguities.join(" ")}
                     </div>
@@ -603,7 +603,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                       return (
                         <div
                           key={memory.id}
-                          className="rounded-lg border border-white/[0.05] bg-white/[0.015] px-3 py-2 text-[11px] leading-relaxed text-zinc-400"
+                          className="rounded-[3px] border border-white/[0.05] bg-white/[0.015] px-3 py-2 text-[11px] leading-relaxed text-zinc-400"
                         >
                           <Badge className={cn(mm.badge, "mr-2")}>{mm.label}</Badge>
                           {memory.content}
@@ -621,7 +621,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                             return (
                               <div
                                 key={memory.id}
-                                className="rounded-lg border border-white/[0.05] bg-white/[0.015] px-3 py-2 text-[11px] leading-relaxed text-zinc-400"
+                                className="rounded-[3px] border border-white/[0.05] bg-white/[0.015] px-3 py-2 text-[11px] leading-relaxed text-zinc-400"
                               >
                                 <Badge className={cn(mm.badge, "mr-2")}>{mm.label}</Badge>
                                 {memory.content}
@@ -650,12 +650,12 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                     : "No plan has been persisted yet."}
                 </p>
               </div>
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.025] text-zinc-500">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-[3px] border border-white/[0.07] bg-white/[0.025] text-zinc-500">
                 <Layers className="h-3.5 w-3.5" />
               </span>
             </CardHeader>
             {plan?.notes?.length ? (
-              <div className="mx-5 mb-1 rounded-lg border border-sky-400/20 bg-sky-400/[0.04] px-3 py-2 text-[11px] leading-relaxed text-sky-200/90">
+              <div className="mx-5 mb-1 rounded-[3px] border border-sky-400/20 bg-sky-400/[0.04] px-3 py-2 text-[11px] leading-relaxed text-sky-200/90">
                 {plan.notes.map((n, i) => (
                   <div key={i}>{n}</div>
                 ))}
@@ -670,7 +670,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                   return (
                     <div key={step.id} className="px-5 py-4">
                       <div className="flex items-start gap-3">
-                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.025] font-mono text-[10px] text-zinc-400">
+                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border border-white/[0.07] bg-white/[0.025] font-mono text-[10px] text-zinc-400">
                           {String(step.sequence).padStart(2, "0")}
                         </span>
                         <div className="min-w-0 flex-1">
@@ -717,7 +717,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                             </p>
                           ) : null}
                           {step.error_message ? (
-                            <div className="mt-2 rounded-lg border border-rose-400/20 bg-rose-500/[0.06] px-3 py-2 text-[11px] leading-relaxed text-rose-200">
+                            <div className="mt-2 rounded-[3px] border border-rose-400/20 bg-rose-500/[0.06] px-3 py-2 text-[11px] leading-relaxed text-rose-200">
                               <span className="font-mono text-[10px] text-rose-300/80">
                                 {step.error_code}
                               </span>{" "}
@@ -776,9 +776,9 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                 {detail.artifacts.map((artifact) => (
                   <div
                     key={artifact.id}
-                    className="flex flex-col gap-3 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3.5 sm:flex-row sm:items-center"
+                    className="flex flex-col gap-3 rounded-[3px] border border-white/[0.07] bg-white/[0.02] p-3.5 sm:flex-row sm:items-center"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-accent-400/20 bg-accent-500/[0.08] text-accent-300">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[3px] border border-accent-400/20 bg-accent-500/[0.08] text-accent-300">
                       <FileText className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -799,7 +799,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                       </Button>
                       <a
                         href={`/api/artifacts/${artifact.id}/download`}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-accent-400/25 bg-accent-500/[0.08] px-3 text-xs font-medium text-accent-100 transition hover:bg-accent-500/15"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-[3px] border border-accent-400/25 bg-accent-500/[0.08] px-3 text-xs font-medium text-accent-100 transition hover:bg-accent-500/15"
                       >
                         <Download className="h-3.5 w-3.5" />
                         Download
@@ -875,7 +875,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                     </Badge>
                     <span className="text-[11px] text-zinc-500">{scheduleResult.timezone}</span>
                   </div>
-                  <div className="rounded-lg border border-white/[0.06] bg-ink-950/50 px-3 py-2 text-[11px] leading-relaxed text-zinc-400">
+                  <div className="rounded-[3px] border border-white/[0.06] bg-ink-950/50 px-3 py-2 text-[11px] leading-relaxed text-zinc-400">
                     {scheduleResult.automation_status === "registered"
                       ? "Fly Sprite Automation registered."
                       : scheduleResult.automation_status === "error"
@@ -903,7 +903,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
             </CardHeader>
             <CardContent className="pt-2">
               {latestApprovals.length === 0 ? (
-                <p className="rounded-lg border border-white/[0.05] bg-white/[0.015] px-3 py-2.5 text-[11px] leading-relaxed text-zinc-500">
+                <p className="rounded-[3px] border border-white/[0.05] bg-white/[0.015] px-3 py-2.5 text-[11px] leading-relaxed text-zinc-500">
                   No approvals requested. This task only used read or local tools.
                 </p>
               ) : (
@@ -913,7 +913,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                     return (
                       <div
                         key={approval.id}
-                        className="rounded-lg border border-white/[0.06] bg-white/[0.015] p-3"
+                        className="rounded-[3px] border border-white/[0.06] bg-white/[0.015] p-3"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <Badge className={am.badge}>{am.label}</Badge>
@@ -957,7 +957,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                   .map((step) => (
                     <div
                       key={step.id}
-                      className="rounded-lg border border-white/[0.06] bg-white/[0.015] p-3 text-[11px]"
+                      className="rounded-[3px] border border-white/[0.06] bg-white/[0.015] p-3 text-[11px]"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-[10px] text-zinc-500">{step.key}</span>

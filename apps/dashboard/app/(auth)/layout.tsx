@@ -1,99 +1,68 @@
 import Link from "next/link";
 import { OrbitLogo } from "@/components/layout/Logo";
 
-const NOTES = [
-  {
-    label: "Runtime",
-    body: "Tasks keep running on the Fly.io Machine after the browser is gone.",
-  },
-  {
-    label: "Approval",
-    body: "External writes wait until you approve the exact action and target.",
-  },
-  {
-    label: "Memory",
-    body: "Approved context and task outcomes carry across sessions.",
-  },
+const STATUS_ROWS = [
+  ["Runtime", "Continues on the Fly.io Machine after the browser closes."],
+  ["Approval", "External writes wait for your approval on the exact action."],
+  ["Memory", "Approved facts and task outcomes carry across sessions."],
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="landing-shell min-h-screen text-bone-100">
-      <div className="flex h-16 items-center justify-between border-b border-white/[0.06] px-5 sm:px-8 lg:hidden">
-        <OrbitLogo href="/" />
-        <Link href="/" className="text-[13px] text-bone-400 transition hover:text-bone-50">
-          Back home
-        </Link>
-      </div>
-
-      <div className="mx-auto grid min-h-[calc(100vh-64px)] w-full max-w-[1560px] lg:min-h-screen lg:grid-cols-[1.06fr_0.94fr]">
-        <aside className="relative hidden flex-col justify-between overflow-hidden px-12 py-11 lg:flex xl:px-16">
-          <svg
-            viewBox="0 0 1000 900"
-            fill="none"
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-56 -left-32 h-auto w-[980px] opacity-80"
+    <div className="manual-shell min-h-screen">
+      <header className="border-b-2 border-ink bg-bone-100">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-8">
+          <OrbitLogo href="/" />
+          <Link
+            href="/"
+            className="font-mono text-[10px] uppercase tracking-[0.06em] underline-offset-4 hover:underline"
           >
-            <ellipse
-              cx="500"
-              cy="450"
-              rx="455"
-              ry="196"
-              transform="rotate(-24 500 450)"
-              stroke="rgba(154,134,255,0.22)"
-              strokeWidth="1.1"
-            />
-            <ellipse
-              cx="500"
-              cy="450"
-              rx="330"
-              ry="132"
-              transform="rotate(-24 500 450)"
-              stroke="rgba(239,234,224,0.07)"
-              strokeWidth="1"
-            />
-            <circle cx="846" cy="192" r="5" fill="#B9ABFF" />
-          </svg>
+            Back to home
+          </Link>
+        </div>
+      </header>
 
-          <div className="relative">
-            <OrbitLogo href="/" />
-          </div>
-
-          <div className="relative max-w-[560px] py-10">
-            <h1 className="font-display text-[clamp(4.1rem,6.4vw,6rem)] font-normal leading-[0.87] tracking-[-0.015em] text-bone-50">
-              Close the tab.
+      <div className="mx-auto grid min-h-[calc(100vh-66px)] max-w-[1440px] lg:grid-cols-[1.06fr_0.94fr]">
+        <aside className="hidden flex-col justify-between px-8 py-12 lg:flex xl:px-12">
+          <div>
+            <div className="inline-flex items-center gap-2 border-2 border-ink px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.05em]">
+              <span className="h-2 w-2 animate-blink bg-signal-500" />
+              Runtime online · Fly.io
+            </div>
+            <h1 className="type-wide mt-9 text-[clamp(4rem,6.6vw,6.4rem)] uppercase text-ink">
+              Still
               <br />
-              <span className="italic text-bone-100">It keeps running.</span>
+              running.
             </h1>
-            <p className="mt-7 max-w-[30rem] text-[15px] leading-[1.75] text-bone-400">
-              Sign in to see what finished, what is waiting for your approval, and
-              what is queued next.
+            <p className="mt-7 max-w-[31rem] text-[15.5px] leading-[1.65] text-ink/80">
+              Pick up the thread. Orbit kept the plan, the memory, the event log and the file
+              while you were gone.
             </p>
 
-            <div className="mt-10 max-w-[430px] border-t border-white/10">
-              {NOTES.map((note) => (
+            <div className="mt-10 max-w-[460px] border-2 border-ink">
+              {STATUS_ROWS.map(([label, body]) => (
                 <div
-                  key={note.label}
-                  className="grid grid-cols-[86px_1fr] gap-4 border-b border-white/10 py-4"
+                  key={label}
+                  className="grid grid-cols-[94px_1fr] border-b-2 border-ink last:border-b-0"
                 >
-                  <span className="text-[12.5px] font-medium text-bone-100">
-                    {note.label}
-                  </span>
-                  <span className="text-[12.5px] leading-relaxed text-bone-500">
-                    {note.body}
-                  </span>
+                  <div className="border-r-2 border-ink bg-bone-100 px-3 py-3 font-mono text-[10px] uppercase tracking-[0.05em]">
+                    {label}
+                  </div>
+                  <div className="px-3 py-3 text-[12.5px] leading-relaxed text-ink/80">
+                    {body}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <p className="relative text-[11.5px] text-bone-600">
-            Orbit · Built for Fly.io Hack-mas 2026
+          <p className="font-mono text-[10px] uppercase tracking-[0.05em] text-ink/55">
+            Orbit / Built for Fly.io Hack-mas 2026
           </p>
         </aside>
 
-        <main className="flex items-center justify-center border-white/[0.06] px-5 py-12 sm:px-10 lg:border-l lg:px-14 lg:py-16">
-          <div className="w-full max-w-[392px]">{children}</div>
+        <main className="flex items-center justify-center border-t-2 border-ink bg-ink px-5 py-12 text-bone-100 sm:px-10 lg:border-l-2 lg:border-t-0 lg:px-12 lg:py-16">
+          <div className="w-full max-w-[390px]">{children}</div>
         </main>
       </div>
     </div>

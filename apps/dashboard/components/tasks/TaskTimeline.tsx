@@ -35,7 +35,7 @@ export function TaskTimeline({
     <div>
       <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-4">
         <div>
-          <h2 className="text-sm font-semibold tracking-tight text-zinc-100">Execution timeline</h2>
+          <h2 className="font-wide text-[13px] font-bold uppercase tracking-[0.04em] text-bone-50">Execution timeline</h2>
           <p className="mt-0.5 text-xs text-zinc-500">
             Persisted task events — real step execution, tool activity and approvals.
           </p>

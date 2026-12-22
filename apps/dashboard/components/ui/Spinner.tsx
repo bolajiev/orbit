@@ -15,5 +15,5 @@ export function PageLoading({ label = "Loading…" }: { label?: string }) {
 }
 
 export function SkeletonBlock({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-lg bg-white/[0.04]", className)} />;
+  return <div className={cn("animate-pulse rounded-[3px] bg-white/[0.04]", className)} />;
 }

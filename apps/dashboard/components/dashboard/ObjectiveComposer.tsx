@@ -82,20 +82,22 @@ export function ObjectiveComposer({
 
   return (
     <section id="composer" className="relative">
-      <div className="relative overflow-hidden rounded-[18px] border border-white/[0.09] bg-gradient-to-b from-ink-800/95 to-ink-900/95 p-4 shadow-[0_1px_0_rgba(255,255,255,0.04)_inset] sm:p-6">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-400/45 to-transparent" />
+      <div className="relative overflow-hidden rounded-[4px] border border-white/[0.12] border-t-2 border-t-signal-500 bg-ink-850 p-4 sm:p-6">
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-[2.15rem] font-normal leading-none tracking-[-0.01em] text-bone-50 sm:text-[2.45rem]">
+            <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.1em] text-bone-500">
+              New objective / autonomous run
+            </div>
+            <h2 className="type-wide text-[2rem] uppercase text-bone-50 sm:text-[2.3rem]">
               Give Orbit a goal.
             </h2>
-            <p className="mt-2 max-w-[54ch] text-[13px] leading-relaxed text-bone-400">
+            <p className="mt-2.5 max-w-[54ch] text-[13px] leading-relaxed text-bone-400">
               Orbit plans the work, runs bounded steps with real tools, and reports
               back — even after you close this tab.
             </p>
           </div>
-          <span className="hidden shrink-0 pb-1 font-mono text-[10px] text-bone-600 sm:block">
-            autonomous · approval-gated writes
+          <span className="hidden shrink-0 pb-1 font-mono text-[10px] uppercase tracking-[0.04em] text-bone-600 lg:block">
+            approval-gated writes
           </span>
         </div>
         <form onSubmit={submit}>
@@ -111,7 +113,7 @@ export function ObjectiveComposer({
             rows={3}
             maxLength={2000}
             placeholder="e.g. Research five robotics companies, compare their products and publicly available pricing, create a sourced report, save it to my connected workspace, and schedule a reminder for tomorrow."
-            className="min-h-[112px] border-white/[0.08] bg-ink-950/70 px-4 py-3.5 text-[15px] leading-relaxed placeholder:text-bone-600 focus:border-accent-400/60"
+            className="min-h-[112px] rounded-[3px] border-white/[0.12] bg-ink-950 px-4 py-3.5 text-[15px] leading-relaxed placeholder:text-bone-600 focus:border-accent-400"
             onKeyDown={(e) => {
               if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
                 submit(e as unknown as React.FormEvent);
@@ -125,7 +127,7 @@ export function ObjectiveComposer({
                 <Select
                   value={projectId}
                   onChange={(e) => setProjectId(e.target.value)}
-                  className="h-9 w-auto max-w-[220px] rounded-[9px] pl-8 text-xs"
+                  className="h-9 w-auto max-w-[220px] rounded-[3px] pl-8 text-xs"
                   aria-label="Project context"
                 >
                   <option value="">No project</option>
@@ -137,10 +139,10 @@ export function ObjectiveComposer({
                 </Select>
               </div>
               <span
-                className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-white/[0.08] bg-white/[0.02] px-2.5 text-[11px] font-medium text-bone-400"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[3px] border border-white/[0.12] bg-transparent px-2.5 font-mono text-[10px] uppercase tracking-[0.03em] text-bone-400"
                 title="Orbit runs autonomously; external writes always require explicit approval."
               >
-                <ShieldCheck className="h-3.5 w-3.5 text-accent-300" />
+                <ShieldCheck className="h-3.5 w-3.5 text-signal-400" />
                 Autonomous
                 <span className="hidden text-bone-600 md:inline">
                   · external writes ask first
@@ -158,14 +160,16 @@ export function ObjectiveComposer({
             </Button>
           </div>
         </form>
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3.5">
-          <span className="mr-1 text-[12px] text-bone-500">Try an objective</span>
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.1] pt-3.5">
+          <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.05em] text-bone-500">
+            Examples
+          </span>
           {exampleChips.map((chip) => (
             <button
               key={chip.label}
               type="button"
               onClick={() => applyExample(chip.value)}
-              className="rounded-[9px] border border-white/[0.08] bg-white/[0.02] px-2.5 py-1.5 text-[11px] text-bone-400 transition hover:border-accent-400/30 hover:bg-accent-400/[0.07] hover:text-accent-100"
+              className="rounded-[3px] border border-white/[0.12] bg-transparent px-2.5 py-1.5 text-[11px] text-bone-400 transition hover:border-accent-400 hover:bg-accent-600/15 hover:text-bone-50"
             >
               {chip.label}
             </button>

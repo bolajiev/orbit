@@ -40,15 +40,17 @@ export default function RegisterPage() {
 
   return (
     <div className="animate-fade-in">
-      <p className="mb-4 font-mono text-[11px] text-accent-300">new workspace</p>
-      <h2 className="font-display text-[3.35rem] font-normal leading-[0.92] tracking-[-0.015em] text-bone-50">
-        Give Orbit its
+      <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-signal-400">
+        New workspace / register
+      </p>
+      <h2 className="type-wide mt-4 text-[2.9rem] uppercase text-bone-50">
+        Start
         <br />
-        first goal.
+        a run.
       </h2>
       <p className="mt-4 text-[13.5px] leading-relaxed text-bone-400">
-        One account, one persistent agent. Create a goal and Orbit plans the work,
-        runs the tools and keeps the deliverable.
+        One account, one persistent agent. Create a goal; Orbit plans the work, runs the tools
+        and keeps the file.
       </p>
 
       <form onSubmit={submit} className="mt-8 space-y-4">
@@ -61,8 +63,8 @@ export default function RegisterPage() {
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             placeholder="Optional"
-            className="h-11 text-[14px]"
             maxLength={80}
+            className="h-12 rounded-none border-2 border-bone-100/25 bg-transparent text-[14px] text-bone-50 placeholder:text-bone-600 focus:border-signal-500 focus:ring-signal-500/20"
           />
         </div>
         <div>
@@ -76,7 +78,7 @@ export default function RegisterPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="h-11 text-[14px]"
+            className="h-12 rounded-none border-2 border-bone-100/25 bg-transparent text-[14px] text-bone-50 placeholder:text-bone-600 focus:border-signal-500 focus:ring-signal-500/20"
           />
         </div>
         <div>
@@ -91,28 +93,27 @@ export default function RegisterPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="At least 8 characters"
-            className="h-11 text-[14px]"
+            className="h-12 rounded-none border-2 border-bone-100/25 bg-transparent text-[14px] text-bone-50 placeholder:text-bone-600 focus:border-signal-500 focus:ring-signal-500/20"
           />
         </div>
         <Button
           type="submit"
           variant="primary"
           size="lg"
-          className="mt-1 w-full"
+          className="mt-1 h-12 w-full rounded-none border-2 border-signal-500 text-[12px] font-bold uppercase tracking-[0.06em]"
           loading={busy}
         >
           Create workspace
         </Button>
       </form>
 
-      <p className="mt-4 text-[11.5px] leading-relaxed text-bone-600">
-        No card required. Passwords are hashed, sessions live in an HttpOnly cookie,
-        and every external write asks for approval.
+      <p className="mt-4 font-mono text-[10px] leading-relaxed text-bone-500">
+        No card required. Passwords hashed. HttpOnly session cookie. External writes ask first.
       </p>
 
-      <div className="mt-6 border-t border-white/[0.08] pt-5 text-[13px] text-bone-500">
+      <div className="mt-6 border-t border-white/15 pt-5 text-[13px] text-bone-400">
         Already have a workspace?{" "}
-        <Link href="/login" className="orbit-link font-medium">
+        <Link href="/login" className="orbit-link font-semibold text-bone-50">
           Sign in
         </Link>
       </div>

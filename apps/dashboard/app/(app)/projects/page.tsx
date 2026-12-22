@@ -134,13 +134,13 @@ export default function ProjectsPage() {
           {projects.map((project) => (
             <Card key={project.id} className="flex flex-col p-5">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-accent-400/20 bg-accent-500/[0.08] text-accent-300">
+                <div className="flex h-9 w-9 items-center justify-center rounded-[3px] border border-accent-400/20 bg-accent-500/[0.08] text-accent-300">
                   <FolderKanban className="h-4 w-4" />
                 </div>
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(project)}
-                  className="rounded-lg p-1.5 text-zinc-600 transition hover:bg-rose-500/10 hover:text-rose-300"
+                  className="rounded-[3px] p-1.5 text-zinc-600 transition hover:bg-rose-500/10 hover:text-rose-300"
                   title="Delete project"
                 >
                   <Trash2 className="h-3.5 w-3.5" />

@@ -14,10 +14,10 @@ Result (captured in `/tmp/orbit-final-test.log`, summarized here):
 
 | Stage | Result |
 |---|---|
-| Backend unit + integration (`pytest tests/unit tests/integration -q`) | **47 passed** in 118.39s |
+| Backend unit + integration (`pytest tests/unit tests/integration -q`) | **47 passed** in 64.36s |
 | Dashboard `tsc --noEmit` | **passed** (0 errors) |
 | Dashboard production build (`next build`) | **passed** (Next.js 16.5.3, 13 routes) |
-| Playwright E2E (`npx playwright test`, 11 tests, real API + Next + local gateway test double) | **11 passed** (5.5m) |
+| Playwright E2E (`npx playwright test`, 11 tests, real API + Next + local gateway test double) | **11 passed** (3.3m) |
 
 The E2E run starts a fresh SQLite data directory in `/tmp`, a local HTTP gateway double on `127.0.0.1:8099` **for connector-adapter UI tests only**, FastAPI on `127.0.0.1:8010`, and the production Next.js build on `127.0.0.1:3010`. It cleans up all processes on exit.
 
@@ -30,7 +30,7 @@ The E2E run starts a fresh SQLite data directory in `/tmp`, a local HTTP gateway
 
 1. `approval.spec.ts` — connected gateway providers, test connection via gateway, truthful OpenRouter “Setup required” state.
 2. `approval.spec.ts` — external GitHub write pauses for approval; approve executes exactly once; reject sends no write and fails `APPROVAL_REJECTED`.
-3. `auth.spec.ts` — landing page (“Close the tab. Orbit keeps going.”) explains the product, has no horizontal overflow, and routes into registration with the redesigned auth screen.
+3. `auth.spec.ts` — landing page (“Close it. It keeps running.”) explains the product, has no horizontal overflow, and routes into registration with the redesigned auth screen.
 4. `auth.spec.ts` — unauthenticated visitors redirect to login.
 5. `auth.spec.ts` — register through UI, reload session, sign out, wrong password error, sign in again.
 6. `auth.spec.ts` — all 7 primary navigation screens render for a new workspace.
@@ -40,13 +40,13 @@ The E2E run starts a fresh SQLite data directory in `/tmp`, a local HTTP gateway
 10. `responsive.spec.ts` — 390×844 mobile landing + navigation drawer, no horizontal overflow on landing/overview/memory/tasks.
 11. `workflow.spec.ts` — complete research objective with real Wikipedia research, live SSE timeline, plan, generated report opened in viewer (Executive Summary, Comparison, Sources, retrieval timestamps), scheduled follow-up, Deliverables page, Memory episodic entry, Tasks list.
 
-Final run exit code: **0** (`/tmp/orbit-redesign-test.log`): 47 backend tests + 11 Playwright E2E tests passed after the landing/auth/dashboard visual redesign.
+Final run exit code: **0** (`/tmp/orbit-industrial-test.log`): 47 backend tests + 11 Playwright E2E tests passed after the final industrial landing/auth/dashboard redesign.
 
 ## Real workflow evidence observed
 
 - Two real objectives ran during the recorded demo **without** any connector gateway: the six-step research/plan/report/schedule workflow completed with 5 real Wikipedia sources fetched, a sourced Markdown report (around 10 KB) with inline `[1]…[5]` citations and explicit “no public pricing figures were found / not verified” labeling, a durable schedule for tomorrow 09:00 UTC, an episodic memory, and a truthful `connector.status` → `mode: unavailable` step.
 - Source titles in the recorded run: Neura Robotics, Universal Robots, Mantis Robotics, X Square Robot, PickNik Robotics. Funding/acquisition sentences were not reported as prices; pricing absent from those sources was labeled unverified.
-- Demo video: `docs/demo/orbit-demo.mp4` — 96.28s, H.264, 1440×900, 1.8 MB. Recorded from the real local runtime: landing page → sign in → submit objective → live timeline → report viewer → Deliverables → Memory → Integrations (truthful unavailable banner) → reopen in a new session.
+- Demo video: `docs/demo/orbit-demo.mp4` — 81.72s, H.264, 1440×900, 1.7 MB. Recorded from the real local runtime: landing page → sign in → submit objective → live timeline → report viewer → Deliverables → Memory → Integrations (truthful unavailable banner) → reopen in a new session.
 - Screenshots in `docs/screenshots/`: login, overview, tasks, task-detail, report-preview, memory, deliverables, projects, integrations, settings, mobile-overview, mobile-task.
 
 ## Fly.io live deployment verification (first app on Machines)

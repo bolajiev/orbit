@@ -5,18 +5,18 @@ test("landing page explains the product and routes to auth", async ({ page }) =>
   const errors = watchPageErrors(page);
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Close the tab\. Orbit keeps going\./ }),
+    page.getByRole("heading", { name: /Close it\. It keeps running\./ }),
   ).toBeVisible();
-  await expect(page.getByText("One closed tab. One finished run.")).toBeVisible();
-  await expect(page.getByText("Robotics Company Comparison").first()).toBeVisible();
+  await expect(page.getByText(/A tab closes\./).first()).toBeVisible();
+  await expect(page.getByText("Robotics Company").first()).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(1);
-  await page.getByRole("link", { name: "Create your workspace" }).first().click();
+  await page.getByRole("link", { name: "Give Orbit a goal" }).first().click();
   await expect(page).toHaveURL(/\/register$/);
   await expect(
-    page.getByRole("heading", { name: /Give Orbit its first goal\./ }),
+    page.getByRole("heading", { name: /Start a run\./ }),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -24,9 +24,7 @@ test("landing page explains the product and routes to auth", async ({ page }) =>
 test("unauthenticated visitors are redirected to login", async ({ page }) => {
   await page.goto("/overview");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(
-    page.getByRole("heading", { name: /Sign in to your workspace\./ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Welcome back\./ })).toBeVisible();
   await page.goto("/tasks");
   await expect(page).toHaveURL(/\/login$/);
 });
@@ -37,7 +35,7 @@ test("register, reload session, sign out and sign back in through the UI", async
 
   await page.goto("/register");
   await expect(
-    page.getByRole("heading", { name: /Give Orbit its first goal\./ }),
+    page.getByRole("heading", { name: /Start a run\./ }),
   ).toBeVisible();
   await page.getByLabel("Your name").fill("UI Tester");
   await page.getByLabel("Email").fill(email);

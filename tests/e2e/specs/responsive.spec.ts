@@ -11,7 +11,7 @@ test.describe("mobile responsive layout", () => {
     const errors = watchPageErrors(page);
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: /Close the tab\. Orbit keeps going\./ }),
+      page.getByRole("heading", { name: /Close it\. It keeps running\./ }),
     ).toBeVisible();
     const landingOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,

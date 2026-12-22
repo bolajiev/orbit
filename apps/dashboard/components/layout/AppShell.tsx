@@ -138,7 +138,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-bone-500">
           <OrbitMark className="h-10 w-10 animate-pulse-soft" />
-          <span className="font-display text-xl italic text-bone-400">Connecting to Orbit</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-bone-500">
+            Connecting to Orbit
+          </span>
         </div>
       </div>
     );
@@ -153,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <OrbitLogo href="/overview" />
         <button
           type="button"
-          className="rounded-lg p-1.5 text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-200 lg:hidden"
+          className="rounded-[3px] p-1.5 text-bone-500 hover:bg-white/[0.05] hover:text-bone-100 lg:hidden"
           onClick={() => setMobileOpen(false)}
           aria-label="Close navigation"
         >
@@ -163,7 +165,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
-            <div className="mb-2.5 px-3 text-[11px] font-medium text-bone-600">
+            <div className="mb-2 px-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-bone-600">
               {group.label}
             </div>
             <div className="space-y-0.5">
@@ -176,19 +178,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors",
+                      "group relative flex items-center gap-2.5 border-l-2 py-2 pl-2.5 pr-2 text-[13px] font-medium transition-colors",
                       active
-                        ? "bg-accent-400/[0.11] text-bone-50"
-                        : "text-bone-400 hover:bg-white/[0.035] hover:text-bone-50",
+                        ? "border-signal-500 bg-white/[0.055] text-bone-50"
+                        : "border-transparent text-bone-400 hover:border-white/20 hover:bg-white/[0.03] hover:text-bone-100",
                     )}
                   >
-                    {active ? (
-                      <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-accent-400" />
-                    ) : null}
                     <Icon
                       className={cn(
                         "h-4 w-4 shrink-0",
-                        active ? "text-accent-300" : "text-bone-600 group-hover:text-bone-300",
+                        active ? "text-signal-400" : "text-bone-600 group-hover:text-bone-300",
                       )}
                     />
                     {item.label}
@@ -199,14 +198,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         ))}
       </nav>
-      <div className="border-t border-white/[0.06] px-3 py-3">
-        <div className="mb-3 border-l border-accent-400/60 pl-3">
-          <p className="font-display text-[17px] italic leading-[1.15] text-bone-300">
-            Your work doesn&apos;t stop when you close the tab.
-          </p>
+      <div className="border-t border-white/[0.1] px-3 py-3">
+        <div className="mb-3 border border-white/15 bg-white/[0.02] px-2.5 py-2 font-mono text-[9.5px] uppercase leading-relaxed tracking-[0.05em] text-bone-500">
+          <div className="flex justify-between gap-2">
+            <span>Runtime</span>
+            <span className="text-positive">online</span>
+          </div>
+          <div className="mt-0.5 flex justify-between gap-2">
+            <span>{status?.settings?.version ? `v${status.settings.version}` : "orbit"}</span>
+            <span>fra / fly.io</span>
+          </div>
         </div>
-        <div className="flex items-center gap-2.5 rounded-lg px-2 py-1.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-bone-50/[0.06] text-[11px] font-semibold text-bone-100">
+        <div className="flex items-center gap-2.5 px-1 py-1">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-white/20 bg-white/[0.05] font-mono text-[10px] font-semibold text-bone-100">
             {initials(user)}
           </div>
           <div className="min-w-0 flex-1">
@@ -220,7 +224,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={handleLogout}
             disabled={logoutBusy}
             title="Sign out"
-            className="rounded-md p-1.5 text-bone-500 transition hover:bg-white/[0.06] hover:text-bone-100 disabled:opacity-50"
+            className="rounded-[3px] p-1.5 text-bone-500 transition hover:bg-white/[0.06] hover:text-bone-100 disabled:opacity-50"
           >
             <LogOut className="h-3.5 w-3.5" />
           </button>
@@ -233,7 +237,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <AuthContext.Provider value={authValue}>
       <div className="min-h-screen">
         {/* Desktop sidebar */}
-        <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-white/[0.06] bg-ink-900/80 backdrop-blur-xl lg:block">
+        <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-white/[0.1] bg-ink-900 lg:block">
           {sidebar}
         </aside>
 
@@ -245,32 +249,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileOpen(false)}
               aria-hidden="true"
             />
-            <aside className="absolute inset-y-0 left-0 w-72 animate-fade-in border-r border-white/[0.08] bg-ink-900 shadow-2xl">
+            <aside className="absolute inset-y-0 left-0 w-72 animate-fade-in border-r border-white/15 bg-ink-900">
               {sidebar}
             </aside>
           </div>
         ) : null}
 
         <div className="lg:pl-60">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-white/[0.06] bg-ink-950/80 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-white/[0.1] bg-ink-950/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100 lg:hidden"
+                className="rounded-[3px] p-1.5 text-bone-400 hover:bg-white/[0.05] hover:text-bone-50 lg:hidden"
                 aria-label="Open navigation"
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <span className="truncate text-[13px] font-medium text-bone-200">
+              <span className="truncate font-mono text-[10px] uppercase tracking-[0.1em] text-bone-300">
                 {pageTitle(pathname)}
               </span>
-              <span className="hidden items-center gap-1.5 text-[11px] text-bone-600 sm:inline-flex">
-                <span className="h-1 w-1 rounded-full bg-bone-600" />
+              <span className="hidden items-center gap-1.5 font-mono text-[10px] text-bone-600 sm:inline-flex">
+                <span>/</span>
                 {pathname.startsWith("/tasks/") ? (
-                  <span className="font-mono">{pathname.split("/").pop()?.slice(0, 14)}</span>
+                  <span>{pathname.split("/").pop()?.slice(0, 14)}</span>
                 ) : (
-                  "Orbit workspace"
+                  "orbit"
                 )}
               </span>
             </div>
@@ -278,7 +282,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 href="/integrations"
                 className={cn(
-                  "hidden items-center gap-1.5 rounded-[9px] border px-2.5 py-1.5 text-[11px] font-medium transition sm:inline-flex",
+                  "hidden items-center gap-1.5 rounded-[3px] border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.03em] transition sm:inline-flex",
                   connectedNames.length > 0
                     ? "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-300 hover:bg-emerald-400/10"
                     : gatewayReady
@@ -301,12 +305,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     : "Connectors unavailable"}
               </Link>
               <span
-                className="hidden items-center gap-1.5 rounded-[9px] border border-white/[0.07] bg-white/[0.025] px-2.5 py-1.5 text-[11px] font-medium text-bone-300 md:inline-flex"
+                className="hidden items-center gap-1.5 rounded-[3px] border border-white/[0.14] bg-transparent px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.03em] text-bone-300 md:inline-flex"
                 title={status ? `Last checked ${relativeTime(status.time)}` : "Agent status"}
               >
                 <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-40" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal-500 opacity-40" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-signal-500" />
                 </span>
                 Agent online
                 {status ? (
@@ -317,7 +321,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
               <Link
                 href="/overview#composer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-white/70 bg-bone-50 px-3 text-xs font-medium text-ink-950 transition hover:bg-white"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[3px] border border-signal-500 bg-signal-500 px-3 text-[11px] font-bold uppercase tracking-[0.03em] text-ink-950 transition hover:border-signal-400 hover:bg-signal-400"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">New task</span>

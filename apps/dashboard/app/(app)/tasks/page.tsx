@@ -124,7 +124,7 @@ export default function TasksPage() {
                 type="button"
                 onClick={() => setStatus(option.value)}
                 className={cn(
-                  "rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition",
+                  "rounded-[3px] border px-2.5 py-1.5 text-[11px] font-medium transition",
                   status === option.value
                     ? "border-accent-400/35 bg-accent-500/[0.14] text-accent-100"
                     : "border-white/[0.06] bg-white/[0.02] text-zinc-500 hover:border-white/10 hover:text-zinc-200",
@@ -211,7 +211,7 @@ export default function TasksPage() {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08]"
+                    className="rounded-[3px] border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08]"
                   >
                     Clear filters
                   </button>
