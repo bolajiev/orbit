@@ -228,6 +228,10 @@ export interface ConnectorEntry {
   capabilities: string[];
   supported_tools: string[];
   next_step?: string | null;
+  description?: string | null;
+  provider_account_name?: string | null;
+  custom_test_path?: string | null;
+  upstream_host?: string | null;
 }
 
 export interface IntegrationCatalogItem {

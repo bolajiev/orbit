@@ -20,6 +20,7 @@ from .research import research_fetch_tool, research_search_tool
 from .schemas import (
     BoxListFolderArgs,
     BoxUploadReportArgs,
+    ConnectorReadArgs,
     ConnectorStatusArgs,
     GenerateReportArgs,
     GithubCreateIssueArgs,
@@ -254,6 +255,19 @@ class ToolRegistry:
                 "available": [c.get("name") for c in (res.get("available") or [])],
                 "error": truncate(str(res.get("error") or ""), 160) or None,
             }
+        if name == "connector.read":
+            return {
+                "connector": res.get("connector"),
+                "provider": res.get("provider"),
+                "source": res.get("source"),
+                "operation": res.get("operation"),
+                "request": res.get("request"),
+                "upstream_status": res.get("upstream_status"),
+                "item_count": res.get("item_count"),
+                "items": (res.get("items") or [])[:5],
+                "fields": (res.get("fields") or [])[:20],
+                "retrieved_at": res.get("retrieved_at"),
+            }
         if name in (
             "github.get_repo_activity",
             "github.create_issue",
@@ -388,6 +402,17 @@ def build_registry() -> ToolRegistry:
             risk="read",
             category="connectors",
             timeout_seconds=20,
+        )
+    )
+    reg.register(
+        ToolSpec(
+            name="connector.read",
+            description="Perform a read-only GET against a connected custom API Sprites Connector's configured read-only endpoint and return a safe summary.",
+            args_model=ConnectorReadArgs,
+            handler=connector_status_tools.connector_read,
+            risk="read",
+            category="connectors",
+            timeout_seconds=45,
         )
     )
     reg.register(

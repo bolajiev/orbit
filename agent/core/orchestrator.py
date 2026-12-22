@@ -49,6 +49,12 @@ def build_task_summary(steps: list[dict[str, Any]]) -> str:
                 f'created deliverable "{res.get("title") or res.get("filename")}" '
                 f"({res.get("sources_count", 0)} sources, {res.get('size_bytes', 0)} bytes)"
             )
+        elif tool == "connector.read":
+            count = res.get("item_count") if res.get("item_count") is not None else len(res.get("items") or [])
+            parts.append(
+                f'read {count} item{"s" if count != 1 else ""} from {res.get("connector")} '
+                f'via the Sprites connector gateway (HTTP {res.get("upstream_status")})'
+            )
         elif tool == "connector.status":
             connected = res.get("connected") or []
             if connected:

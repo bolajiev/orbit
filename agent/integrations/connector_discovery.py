@@ -84,7 +84,16 @@ def _normalize_entry(
     nested = raw.get("connector") if isinstance(raw.get("connector"), dict) else {}
     merged: dict[str, Any] = {**nested, **raw}
     provider = _normalize_provider(raw)
-    name = str(merged.get("name") or provider).strip().lower()
+    provider_info = merged.get("provider_info") if isinstance(merged.get("provider_info"), dict) else {}
+    account_name = str(
+        merged.get("provider_account_name") or merged.get("provider_account_id") or ""
+    ).strip()
+    if provider == "custom_api":
+        name = str(merged.get("name") or account_name or merged.get("display_name") or provider).strip().lower()
+        display_name = account_name or str(merged.get("display_name") or "Custom API")
+    else:
+        name = str(merged.get("name") or provider).strip().lower()
+        display_name = DISPLAY_NAMES.get(provider, provider.replace("_", " ").title())
     if name == "unknown":
         name = provider
     connection_id = str(
@@ -103,11 +112,25 @@ def _normalize_entry(
     if not isinstance(scopes, list):
         scopes = []
     scopes = [str(s)[:80] for s in scopes[:30]]
+    base_url = _safe_url(provider_info.get("base_api_url"))
+    test_url = _safe_url(provider_info.get("test_url"))
+    custom_test_path: str | None = None
+    if provider == "custom_api" and base_url and test_url:
+        prefix = base_url.rstrip("/") + "/"
+        if test_url.startswith(prefix):
+            candidate = "/" + test_url[len(prefix):]
+            if "?" not in candidate and ".." not in candidate and len(candidate) <= 500:
+                custom_test_path = candidate
+    description = truncate(str(provider_info.get("description") or merged.get("description") or ""), 240)
+    capabilities = list(PROVIDER_CAPABILITIES.get(provider, PROVIDER_CAPABILITIES["custom_api"]))
+    if provider == "custom_api" and description:
+        capabilities = [description, "Read-only GET through the discovery-provided gateway URL"]
     item: dict[str, Any] = {
         "name": name,
         "provider": provider,
-        "display_name": DISPLAY_NAMES.get(provider, provider.replace("_", " ").title()),
+        "display_name": display_name,
         "connection_id": connection_id[:100] or None,
+        "provider_account_name": account_name or None,
         "status": status,
         "gateway_base_url": gateway if status == "connected" else None,
         "usage_snippet": truncate(str(merged.get("usage_snippet") or ""), 500) or None,
@@ -116,9 +139,12 @@ def _normalize_entry(
         "access_reason": truncate(str(merged.get("access_reason") or ""), 300) or None,
         "request_scopes_url": _safe_url(merged.get("request_scopes_url")),
         "scopes": scopes,
-        "capabilities": PROVIDER_CAPABILITIES.get(provider, PROVIDER_CAPABILITIES["custom_api"]),
+        "capabilities": capabilities,
         "supported_tools": PROVIDER_TOOLS.get(provider, []),
         "next_step": truncate(str(raw.get("next_step") or ""), 400) or None,
+        "custom_test_path": custom_test_path,
+        "description": description or None,
+        "upstream_host": truncate(str(merged.get("upstream_host") or ""), 120) or None,
     }
     if sprite_name:
         item["sprite_name"] = sprite_name
@@ -291,7 +317,12 @@ class ConnectorDiscovery:
         matches = [
             e
             for e in entries
-            if key in (e["name"], e["provider"], e.get("connection_id") or "")
+            if key in (
+                e["name"],
+                e["provider"],
+                e.get("connection_id") or "",
+                e.get("provider_account_name") or "",
+            )
             or (key and key in e["provider"])
         ]
         if matches:

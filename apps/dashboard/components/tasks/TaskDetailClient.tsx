@@ -79,6 +79,8 @@ function stepResultLine(step: TaskStep): string | null {
       if (connected.length) return `Gateway ${r.mode}: connected ${connected.join(", ")}.`;
       return `Connector gateway ${r.mode}: no connected workspace connector available.`;
     }
+    case "connector.read":
+      return `Read ${r.item_count ?? (r.items || []).length} items from ${r.connector} through the Sprites connector gateway (HTTP ${r.upstream_status}).`;
     case "github.get_repo_activity":
       return `GitHub gateway HTTP ${r.upstream_status}: ${r.repository} · ${(r.issues || []).length} recent items.`;
     case "github.create_issue":

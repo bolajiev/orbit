@@ -119,12 +119,17 @@ export default function IntegrationsPage() {
     }
   };
 
-  const providers = useMemo<ProviderView[]>(() => {
-    if (!data) return [];
-    const allEntries = [...data.connections, ...data.restricted, ...data.available];
+  const { providers, extraAvailable } = useMemo<{ providers: ProviderView[]; extraAvailable: number }>(() => {
+    if (!data) return { providers: [], extraAvailable: 0 };
     const catalog = data.catalog || [];
+    const catalogNames = new Set(catalog.map((c) => c.name));
+    const allEntries = [...data.connections, ...data.restricted, ...data.available];
     const views: ProviderView[] = catalog.map((item) => {
-      const entry = allEntries.find((e) => e.name === item.name || e.provider === item.name) || null;
+      const entry =
+        data.connections.find((e) => e.name === item.name || e.provider === item.name) ||
+        data.restricted.find((e) => e.name === item.name || e.provider === item.name) ||
+        data.available.find((e) => e.name === item.name || e.provider === item.name) ||
+        null;
       return {
         name: item.name,
         displayName: item.display_name,
@@ -135,18 +140,28 @@ export default function IntegrationsPage() {
       };
     });
     for (const entry of allEntries) {
+      if (
+        catalogNames.has(entry.name) ||
+        catalogNames.has(entry.provider) ||
+        entry.status === "available"
+      ) {
+        continue;
+      }
       if (!views.some((v) => v.name === entry.name || v.name === entry.provider)) {
         views.push({
           name: entry.name,
           displayName: entry.display_name || entry.name,
-          description: "Discovered through the Sprites connector gateway.",
+          description: entry.description || "Discovered through the Sprites connector gateway.",
           status: entry.status,
           entry,
           catalog: null,
         });
       }
     }
-    return views;
+    const extra = data.available.filter(
+      (e) => !catalogNames.has(e.name) && !catalogNames.has(e.provider),
+    ).length;
+    return { providers: views, extraAvailable: extra };
   }, [data]);
 
   const gatewayReady = data?.mode === "sprites_gateway";
@@ -409,6 +424,12 @@ export default function IntegrationsPage() {
               );
             })}
           </div>
+
+          {extraAvailable > 0 ? (
+            <p className="font-mono text-[10px] uppercase tracking-[0.04em] text-bone-500">
+              {extraAvailable} more providers are available to connect in the Sprites dashboard for this organization.
+            </p>
+          ) : null}
 
           <Card>
             <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start">

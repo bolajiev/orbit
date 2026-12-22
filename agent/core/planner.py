@@ -258,14 +258,37 @@ class Planner:
                 lower,
             )
         )
+        connected = self._connected_providers(connector_snapshot)
+        custom_conn = next(
+            (
+                c
+                for c in connector_snapshot.get("connections", [])
+                if c.get("provider") == "custom_api"
+                and c.get("status") == "connected"
+                and c.get("custom_test_path")
+            ),
+            None,
+        )
+        connector_query = bool(
+            custom_conn
+            and __import__("re").search(
+                r"\b(connector|connected service|connected api|fly machines|machines api)\b", lower
+            )
+            and __import__("re").search(
+                r"\b(query|check|read|list|inspect|fetch|how many|status)\b", lower
+            )
+        )
+        explicit_report = bool(
+            __import__("re").search(r"\b(report|brief|deliverable|file|markdown)\b", lower)
+        )
         memory_only = memory_cmd and not (research_requested or schedule or issue or action_create)
         reminder_only = reminder_cmd and not (research_requested or issue or action_create)
         issue_only = bool(issue) and not (research_requested or report_requested or schedule)
-        report_wanted = not (reminder_only or memory_only or issue_only)
-        if not report_wanted and not schedule and not issue and not memory_cmd:
+        connector_only = connector_query and not (research_requested or issue or schedule or explicit_report or memory_cmd)
+        report_wanted = not (reminder_only or memory_only or issue_only or connector_only)
+        if not report_wanted and not schedule and not issue and not memory_cmd and not connector_query:
             report_wanted = True
 
-        connected = self._connected_providers(connector_snapshot)
         notes: list[str] = []
         query = intent_mod.extract_research_query(objective)
         steps: list[dict[str, Any]] = []
@@ -309,6 +332,18 @@ class Planner:
                 "Load project context and recent task outcomes",
                 {"project_id": task["project_id"]},
                 "Project description and recent outcomes",
+            )
+
+        if connector_query and custom_conn:
+            add_step(
+                "connector.read",
+                f"Query {custom_conn.get('name')} through the Sprites Connector gateway",
+                {
+                    "connector": custom_conn.get("name"),
+                    "path": custom_conn.get("custom_test_path"),
+                },
+                "Read-only response summary from the connected service",
+                depends_on=[memory_id],
             )
 
         report_step_id: str | None = None

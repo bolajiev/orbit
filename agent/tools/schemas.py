@@ -93,6 +93,26 @@ class ConnectorStatusArgs(ToolArgs):
     name: str | None = Field(default=None, max_length=60)
 
 
+class ConnectorReadArgs(ToolArgs):
+    connector: str = Field(min_length=2, max_length=80)
+    path: str = Field(min_length=1, max_length=500)
+
+    @field_validator("connector")
+    @classmethod
+    def _connector_name(cls, v: str) -> str:
+        v = v.strip().lower()
+        if not re.match(r"^[a-z0-9][a-z0-9_-]{1,79}$", v):
+            raise ValueError("connector must be a lowercase connector name")
+        return v
+
+    @field_validator("path")
+    @classmethod
+    def _path(cls, v: str) -> str:
+        if not v.startswith("/") or "//" in v or ".." in v or "://" in v or "\\" in v:
+            raise ValueError("path must be a safe absolute API path")
+        return v
+
+
 class GithubRepoActivityArgs(ToolArgs):
     owner: str = Field(min_length=1, max_length=100)
     repo: str = Field(min_length=1, max_length=100)

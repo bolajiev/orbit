@@ -50,7 +50,7 @@ fi
 
 echo "== Installing and building dashboard =="
 (cd "$ROOT/apps/dashboard" && npm install --no-audit --no-fund)
-(cd "$ROOT/apps/dashboard" && npm run build)
+(cd "$ROOT/apps/dashboard" && npm run build && cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public)
 
 echo "== Linking /opt/orbit (default automation command path) =="
 if [ "$ROOT" != "/opt/orbit" ]; then

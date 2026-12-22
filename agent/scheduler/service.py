@@ -328,6 +328,7 @@ class SchedulerService:
             }
         # Manual "run now": create a task without moving the schedule.
         task = self._spawn_task(schedule, triggered_by, None)
+        self.repo.update_schedule(schedule_id, {"last_run_at": utcnow_iso()})
         return {
             "schedule_id": schedule_id,
             "task_id": task["id"],

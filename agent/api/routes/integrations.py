@@ -100,9 +100,11 @@ async def test_integration(
     if not provider or len(provider) > 40 or not all(c.isalnum() or c in "_-" for c in provider):
         raise OrbitError(ErrorCode.VALIDATION_ERROR, "Invalid connector name.")
 
+    check_name = provider
+
     async def record(status: str, detail: str, upstream: int | None = None) -> None:
         rt.repo.add_connector_check(
-            current["id"], provider, status, truncate(detail, 300), upstream
+            current["id"], check_name, status, truncate(detail, 300), upstream
         )
 
     try:
@@ -110,36 +112,48 @@ async def test_integration(
     except OrbitError as exc:
         await record("error", exc.message, None)
         raise
-    if provider not in TEST_REQUESTS:
-        message = f"No read-only test operation is defined for the '{provider}' connector."
+    check_name = entry.get("name") or provider
+    actual_provider = entry.get("provider") or provider
+    if actual_provider in TEST_REQUESTS:
+        path, params = TEST_REQUESTS[actual_provider]
+    elif actual_provider == "custom_api" and entry.get("custom_test_path"):
+        path, params = str(entry["custom_test_path"]), {}
+    else:
+        message = f"No read-only test operation is defined for the '{check_name}' connector."
         await record("error", message, None)
         raise OrbitError(ErrorCode.TOOL_FAILED, message)
-    path, params = TEST_REQUESTS[provider]
     try:
         resp = await rt.connector_client.request(entry, "GET", path, params=params)
         if not resp.get("ok"):
-            rt.connector_client.raise_for_status(resp, provider)
+            rt.connector_client.raise_for_status(resp, actual_provider)
         data = resp.get("data")
         shape = ""
-        if provider == "github":
+        if actual_provider == "github":
             if not isinstance(data, dict) or not ("resources" in data or "rate" in data):
                 raise ToolError(ErrorCode.TOOL_FAILED, "GitHub test response could not be verified.", retryable=False)
             rate = data.get("rate") if isinstance(data.get("rate"), dict) else {}
             remaining = rate.get("remaining")
             shape = f"rate_limit remaining={remaining}" if remaining is not None else "rate_limit verified"
-        elif provider == "box":
+        elif actual_provider == "box":
             if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
                 raise ToolError(ErrorCode.TOOL_FAILED, "Box test response could not be verified.", retryable=False)
             shape = f"folder listing entries={len(data.get('entries', []))}"
-        elif provider == "openrouter":
+        elif actual_provider == "openrouter":
             models = data.get("data") if isinstance(data, dict) else data
             if not isinstance(models, list):
                 raise ToolError(ErrorCode.TOOL_FAILED, "OpenRouter test response could not be verified.", retryable=False)
             shape = f"model catalog entries={len(models)}"
-        detail = f"{entry.get('display_name', provider)} connector request succeeded (HTTP {resp.get('status_code')}; {shape})."
+        elif actual_provider == "custom_api":
+            if isinstance(data, list):
+                shape = f"custom api items={len(data)}"
+            elif isinstance(data, dict):
+                shape = f"custom api fields={len(data)}"
+            else:
+                raise ToolError(ErrorCode.TOOL_FAILED, "Custom API test response could not be verified.", retryable=False)
+        detail = f"{entry.get('display_name', check_name)} connector request succeeded (HTTP {resp.get('status_code')}; {shape})."
         await record("ok", detail, resp.get("status_code"))
         return {
-            "connector": provider,
+            "connector": check_name,
             "status": "ok",
             "detail": detail,
             "upstream_status": resp.get("status_code"),
@@ -156,7 +170,7 @@ async def test_integration(
         await record("error", safe, upstream)
         raise
     except Exception as exc:
-        log.error("Connector test failed provider=%s type=%s", provider, type(exc).__name__)
+        log.error("Connector test failed provider=%s type=%s", check_name, type(exc).__name__)
         message = "The connector test failed unexpectedly."
         await record("error", message, None)
         raise OrbitError(ErrorCode.CONNECTOR_UNAVAILABLE, message, retryable=False)

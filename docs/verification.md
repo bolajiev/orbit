@@ -14,17 +14,17 @@ Result (captured in `/tmp/orbit-final-test.log`, summarized here):
 
 | Stage | Result |
 |---|---|
-| Backend unit + integration (`pytest tests/unit tests/integration -q`) | **47 passed** in 64.36s |
+| Backend unit + integration (`pytest tests/unit tests/integration -q`) | **48 passed** in 74.66s |
 | Dashboard `tsc --noEmit` | **passed** (0 errors) |
 | Dashboard production build (`next build`) | **passed** (Next.js 16.5.3, 13 routes) |
-| Playwright E2E (`npx playwright test`, 11 tests, real API + Next + local gateway test double) | **11 passed** (3.3m) |
+| Playwright E2E (`npx playwright test`, 11 tests, real API + Next + local gateway test double) | **11 passed** (3.4m) |
 
 The E2E run starts a fresh SQLite data directory in `/tmp`, a local HTTP gateway double on `127.0.0.1:8099` **for connector-adapter UI tests only**, FastAPI on `127.0.0.1:8010`, and the production Next.js build on `127.0.0.1:3010`. It cleans up all processes on exit.
 
 ### Backend tests (47)
 
 - **Unit (28):** task/step state transitions and invalid-transition enforcement; atomic claim/cancel; planner schema/tool/arg/dependency/risk normalization; policy destructive/unknown/argument/approval-binding/budget checks; heuristic plans for research/reminder/memory/GitHub/Box/fallback connector; memory retrieval scoping/ranking/FTS/secret rejection; research claim/pricing extraction and transient vs 404 fetch behavior; model client structured output fallback, retries, timeout, invalid JSON, tool-call parsing, budget guard, streaming, cost/token usage; connector discovery parsing/redaction/unavailable truthfulness; connector client path safety; scheduler cron/timezone/once validation, SQLite trigger/dedupe/poller, Sprite Automation adapter PUT/PATCH/DELETE and error redaction.
-- **Integration (19):** auth/cookies/CSRF/logout/error shapes; ownership isolation across users; complete objective with ≥3 steps, artifact, events, SSE + Last-Event-ID replay, activity, agent status, episodic memory, memory persistence and login after full app restart; browser-closure independence; cancellation stops future steps and marks in-flight cancelled; safe read recovery retries without repeating completed steps; ambiguous in-flight external write recovery pauses for review, approves once, rejects without write; GitHub read through gateway URL with no auth headers and event capture; external GitHub issue approval binding, argument-change supersede, approve/reject; Box upload multipart approval and verified file ID; integration status/test read-only calls and last-check recording; LLM planner success/correction/fail-closed; transient retry then success; bounded retry exhaustion; non-retryable error no retry; schedule CRUD/validation/local scheduler fires once; internal trigger auth/dedupe/disabled; LLM usage/cost recording.
+- **Integration (20):** auth/cookies/CSRF/logout/error shapes; ownership isolation across users; complete objective with ≥3 steps, artifact, events, SSE + Last-Event-ID replay, activity, agent status, episodic memory, memory persistence and login after full app restart; browser-closure independence; cancellation stops future steps and marks in-flight cancelled; safe read recovery retries without repeating completed steps; ambiguous in-flight external write recovery pauses for review, approves once, rejects without write; GitHub read through gateway URL with no auth headers and event capture; external GitHub issue approval binding, argument-change supersede, approve/reject; Box upload multipart approval and verified file ID; integration status/test read-only calls and last-check recording; LLM planner success/correction/fail-closed; transient retry then success; bounded retry exhaustion; non-retryable error no retry; schedule CRUD/validation/local scheduler fires once; internal trigger auth/dedupe/disabled; LLM usage/cost recording; custom API connector discovery normalization, read-only test endpoint and `connector.read` task with safe response summarization.
 
 ### Browser E2E tests (11)
 
@@ -40,7 +40,7 @@ The E2E run starts a fresh SQLite data directory in `/tmp`, a local HTTP gateway
 10. `responsive.spec.ts` — 390×844 mobile landing + navigation drawer, no horizontal overflow on landing/overview/memory/tasks.
 11. `workflow.spec.ts` — complete research objective with real Wikipedia research, live SSE timeline, plan, generated report opened in viewer (Executive Summary, Comparison, Sources, retrieval timestamps), scheduled follow-up, Deliverables page, Memory episodic entry, Tasks list.
 
-Final run exit code: **0** (`/tmp/orbit-industrial-test.log`): 47 backend tests + 11 Playwright E2E tests passed after the final industrial landing/auth/dashboard redesign.
+Final run exit code: **0** (`/tmp/orbit-sprite-final-test.log`): 48 backend tests + 11 Playwright E2E tests passed after the Sprite deployment, real connector tooling and final industrial UI.
 
 ## Real workflow evidence observed
 
@@ -60,25 +60,40 @@ Final run exit code: **0** (`/tmp/orbit-industrial-test.log`): 47 backend tests 
 - Live workflow smoke test: registered account, created project + memory + task, task completed with 3 steps, generated and downloaded a 1,267-byte Markdown artifact.
 - Persistence: restarted machine (`fly machines restart 9080e60eead578 -a orbit-personal-agent`), health check passed again; login succeeded and task, artifact download, and episodic memory all persisted on the mounted volume `/data/orbit`.
 
+## Fly.io Sprite live verification (competition runtime)
+
+- **Sprite:** `orbit-agent` in org `johnn-562` (personal); public URL <https://orbit-agent-cafba.sprites.app>; Ubuntu 26.04, Python 3.14.8, Node v26.10.0.
+- **Deploy:** repository pushed as tar + extracted to `/home/sprite/orbit`; `scripts/deploy.sh` ran inside the Sprite: created durable `/data/orbit`, installed Python/Node deps, built Next.js standalone, linked `/opt/orbit`, registered service `http` (`/home/sprite/orbit/scripts/start_prod.sh`, port 3010, restart always). Public URL auth enabled with `fly sprites config update orbit-agent --url-auth public`. Fixed `deploy.sh` to copy `.next/static` and `public` into the standalone bundle; verified CSS/JS assets return HTTP 200 externally and headless Chromium renders the new industrial UI.
+- **Live smoke test:** registered user via public API, created project/memory/task, completed 3 steps, downloaded 1283-byte Markdown artifact. Cold restart (`fly sprites stop --cold --force --yes` then `fly sprites start --cold`) → health 200, login OK, old task/artifact/memory/schedule/connector all persisted on `/data/orbit`.
+- **Real Sprites Connector:** discovery inside Sprite returned `sprites_gateway`, 1 connection + 137 available providers. Created least-privilege custom API connector `fly-machines` (connection `IdRdhCs1HwVM7h6WM7o50Q`, provider `custom_api`, base `https://api.machines.dev/v1`, test URL `.../apps/orbit-personal-agent/machines`, policy `name_prefix=orbit-agent`, `allowed_endpoints=["/apps/orbit-personal-agent/machines"]`, credential = 30-day org token stored encrypted by gateway).
+  - Real proof script inside Sprite: `.venv/bin/python scripts/connector_proof.py --provider fly-machines` → `HTTP 200`, 212 ms, real machine list JSON; wrote `docs/connector-proof.md`.
+  - Live `POST /api/integrations/fly-machines/test` → HTTP 200 (`custom api items=1`, upstream 200) recorded in `connector_checks`.
+  - Live task `tsk_71c0ee383392497c`: “Query the connected fly-machines service through the Sprites connector and list its machines.” → steps `memory.search`, `connector.read` completed; upstream HTTP 200; only safe machine fields returned; tool event captures connector/upstream_status; screenshots `docs/screenshots/sprite-integrations.png` and `sprite-connector-task.png`.
+- **Real Sprite Automation:** created schedule `sch_0f78898892ca4fe9` (`0 9 * * *`, UTC) via API; response `automation_status: registered`, `automation_name: orbit-sch_0f78898892ca4fe9`. `fly sprites automations list` shows exec action `/bin/sh -c '/opt/orbit/scripts/run_schedule.sh sch_0f78898892ca4fe9'`, enabled, next run `2026-12-23T09:00:00Z`. Ran `fly sprites automations run` → exit 0; internal trigger created task `tsk_ec36bb2edfc643f6` (`triggered_by: sprite_automation`, `schedule_id` in `task.created`), completed with deliverable. Automation + schedule persisted after cold restart.
+- **Remaining live-dev gaps:** GitHub/Box OAuth connectors still show Setup required (require interactive OAuth consent; adapters tested against local gateway double). Sprite Automation was verified via platform run-now (same exec path); the natural 09:00 UTC tick was ~10 hours away at verification time. No real external write (GitHub issue/Box upload) was executed live; approval binding/execution/rejection is tested against the local gateway double.
+
 ## Competition release gates (truthful status)
 
 | Gate | Status |
 |---|---|
-| Fly.io account + first app deployed on Machines | ✅ Live at <https://orbit-personal-agent.fly.dev> (regular Fly Machine, not a Sprite) |
-| Agent runs on a real Fly.io Sprite | ❌ **Not done yet** — Fly.io account exists now, but no Sprite was created/run. Deployment script prepared (`scripts/deploy.sh`), not executed on a Sprite. |
-| At least one real Sprites Connector is used | ⚠️ Adapter implemented + tested against local HTTP double; ❌ real connected request not executed here. |
-| Connector proof documented | ⚠️ `docs/connector-proof.md` documents honest non-executed status, local adapter verification and exact in-Sprite proof procedure (`scripts/connector_proof.py`). Real proof still to run. |
+| Fly.io account + first app deployed on Machines | ✅ Live at <https://orbit-personal-agent.fly.dev> |
+| Agent runs on a real Fly.io Sprite | ✅ Live at <https://orbit-agent-cafba.sprites.app>; service `http` port 3010; cold-restart persistence verified |
+| At least one real Sprites Connector is used | ✅ Connected `fly-machines` custom API connector via Sprite gateway; authenticated real request HTTP 200 (proof script, integration test endpoint, and `connector.read` task) |
+| Connector proof documented | ✅ `docs/connector-proof.md` generated from a real in-Sprite request (redacted), plus screenshots and live test/task evidence |
 | Multi-step task execution works | ✅ Backend + E2E + video (6–7 steps). |
 | Task state survives process restart | ✅ Integration tests (safe recovery + persistence across app recreation). |
 | Browser closure does not terminate agent task | ✅ Integration test + Playwright closure test + video. |
 | Memory works across sessions | ✅ Integration restart test + Playwright cross-context memory test. |
 | Real task events appear in dashboard | ✅ SSE + history + Playwright assertions + video. |
-| Approval flow works | ✅ Backend + Playwright UI against local gateway double; real-connected-service approval still to verify on Sprite. |
+| Approval flow works | ✅ Backend + Playwright UI tests with local gateway double (approve/reject/supersede); real live connector proof used read-only custom API (no real external write executed live). |
 | Artifact can be opened or downloaded | ✅ Authenticated download + Markdown viewer + Playwright + screenshots. |
 | No secrets are committed or exposed | ✅ No real secrets; `.env`/data/secret files gitignored; test fixtures contain obvious dummy strings only. |
 | Demo is repeatable | ✅ `scripts/dev.sh`, `scripts/seed_demo.py`, `tests/e2e/make-demo-media.mjs`, `docs/demo-script.md`, `docs/demo/orbit-demo.mp4`. |
 | Published repository, social post, submission | ❌ Requires team accounts and is outside this environment. |
 
-## Known verification gap
+## Remaining work
 
-The primary outstanding requirement is executing on a real Fly.io Sprite with a connected Sprites Connector, generating real `docs/connector-proof.md` evidence via `scripts/connector_proof.py`, and completing the official submission steps. The live Fly.io Machine app demonstrates the deployed stack and durable volume persistence; it does not substitute for the Sprite/Connector competition requirement. Nothing in this repository fakes that proof.
+The runtime is now verified live on a real Fly.io Sprite with a real connected Sprites Connector and a real Sprite Automation. Remaining items are:
+- publish the repository and public demo link, post the demo tagging **@flydotio**, and file the official submission before midnight PST Jan 1, 2027;
+- optionally connect GitHub/Box OAuth live (interactive consent) to replace the custom API connector for the workspace-upload use case;
+- optionally add narration/captions to the demo video and login rate limiting for production hardening.
