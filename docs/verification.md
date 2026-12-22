@@ -46,7 +46,8 @@ Final run exit code: **0** (`/tmp/orbit-sprite-final-test.log`): 48 backend test
 
 - Two real objectives ran during the recorded demo **without** any connector gateway: the six-step research/plan/report/schedule workflow completed with 5 real Wikipedia sources fetched, a sourced Markdown report (around 10 KB) with inline `[1]…[5]` citations and explicit “no public pricing figures were found / not verified” labeling, a durable schedule for tomorrow 09:00 UTC, an episodic memory, and a truthful `connector.status` → `mode: unavailable` step.
 - Source titles in the recorded run: Neura Robotics, Universal Robots, Mantis Robotics, X Square Robot, PickNik Robotics. Funding/acquisition sentences were not reported as prices; pricing absent from those sources was labeled unverified.
-- Demo video: `docs/demo/orbit-demo.mp4` — 81.72s, H.264, 1440×900, 1.7 MB. Recorded from the real local runtime: landing page → sign in → submit objective → live timeline → report viewer → Deliverables → Memory → Integrations (truthful unavailable banner) → reopen in a new session.
+- Local demo video: `docs/demo/orbit-demo.mp4` — 81.72s, H.264, 1440×900, 1.7 MB. Recorded from the real local runtime: landing page → sign in → submit objective → live timeline → report viewer → Deliverables → Memory → Integrations (truthful unavailable banner) → reopen in a new session.
+- Live-Sprite demo video: `docs/demo/orbit-sprite-demo.mp4` — 123.36s, H.264, 1440×900, on-screen captions (no audio). Recorded 2026-12-23 UTC against the live Sprite and seeded `demo@orbit.local` account (`scripts/seed_demo.py` + API): real connector test HTTP 200, completed connector task `tsk_1986a865e17c4c92` (`memory.search → project.get → connector.read`), live research task `tsk_351f9dc6506a4392` (5 steps, 5 sources, 10,537-byte report), Deliverables, and registered Sprite Automation `orbit-sch_093668d529824003`.
 - Screenshots in `docs/screenshots/`: login, overview, tasks, task-detail, report-preview, memory, deliverables, projects, integrations, settings, mobile-overview, mobile-task.
 
 ## Fly.io live deployment verification (first app on Machines)
@@ -88,12 +89,13 @@ Final run exit code: **0** (`/tmp/orbit-sprite-final-test.log`): 48 backend test
 | Approval flow works | ✅ Backend + Playwright UI tests with local gateway double (approve/reject/supersede); real live connector proof used read-only custom API (no real external write executed live). |
 | Artifact can be opened or downloaded | ✅ Authenticated download + Markdown viewer + Playwright + screenshots. |
 | No secrets are committed or exposed | ✅ No real secrets; `.env`/data/secret files gitignored; test fixtures contain obvious dummy strings only. |
-| Demo is repeatable | ✅ `scripts/dev.sh`, `scripts/seed_demo.py`, `tests/e2e/make-demo-media.mjs`, `docs/demo-script.md`, `docs/demo/orbit-demo.mp4`. |
-| Published repository, social post, submission | ❌ Requires team accounts and is outside this environment. |
+| Demo is repeatable | ✅ `scripts/dev.sh`, `scripts/seed_demo.py`, `tests/e2e/make-demo-media.mjs`, `tests/e2e/make-sprite-demo.mjs`, `docs/demo-script.md`, `docs/demo/orbit-demo.mp4`, `docs/demo/orbit-sprite-demo.mp4`. |
+| Published repository, live demo, video | ✅ Public repo <https://github.com/bolajiev/orbit>; live Sprite <https://orbit-agent-cafba.sprites.app> with demo account; `docs/demo/orbit-sprite-demo.mp4`. |
+| Social post tagging @flydotio + official submission | ⚠️ Pending — reuse the repo/live demo/video, share a post and submit via <https://fly.io/hackmas/#hackmas-submit> when the form opens Dec 26. |
 
 ## Remaining work
 
 The runtime is now verified live on a real Fly.io Sprite with a real connected Sprites Connector and a real Sprite Automation. Remaining items are:
-- publish the repository and public demo link, post the demo tagging **@flydotio**, and file the official submission before midnight PST Jan 1, 2027;
+- repository, live demo and video are published; post the demo tagging **@flydotio** and file the official submission via <https://fly.io/hackmas/#hackmas-submit> once the form opens Dec 26 (before midnight PST Jan 1, 2027);
 - optionally connect GitHub/Box OAuth live (interactive consent) to replace the custom API connector for the workspace-upload use case;
-- optionally add narration/captions to the demo video and login rate limiting for production hardening.
+- optionally add voice narration to the demo video and login rate limiting for production hardening (the live video already has on-screen captions).

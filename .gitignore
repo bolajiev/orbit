@@ -29,5 +29,6 @@ tests/e2e/test-results/
 tests/e2e/playwright-report/
 /tmp/
 *.log
+docs/demo/raw/
 
 *.tsbuildinfo
