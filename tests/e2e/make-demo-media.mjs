@@ -51,9 +51,15 @@ const ctx1 = await browser.newContext({
   recordVideo: { dir: RAW, size: { width: 1440, height: 900 } },
 });
 const page1 = await ctx1.newPage();
-await page1.goto(`${DASH}/login`, { waitUntil: "domcontentloaded" });
-await page1.waitForTimeout(1400);
-await uiLogin(page1);
+await page1.goto(`${DASH}/`, { waitUntil: "domcontentloaded" });
+await page1.waitForTimeout(3200);
+await page1.getByRole("link", { name: "Sign in", exact: true }).first().click();
+await page1.waitForURL("**/login", { timeout: 10000 });
+await page1.waitForTimeout(900);
+await page1.getByLabel("Email").fill(EMAIL);
+await page1.getByLabel("Password").fill(PASSWORD);
+await page1.getByRole("button", { name: /Sign in/ }).click();
+await page1.waitForURL("**/overview", { timeout: 30000 });
 await page1.waitForTimeout(1800);
 await page1.getByLabel("Project context").selectOption({ label: "Robotics Market Watch" });
 await page1.locator("#composer textarea").fill(OBJECTIVE);
@@ -90,6 +96,10 @@ fs.copyFileSync(video1Path, path.join(RAW, "clip1.webm"));
 // ---------------------------------------------------------------- screenshots
 const ctxShots = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
 const page = await ctxShots.newPage();
+await page.goto(`${DASH}/`, { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(3200);
+await page.screenshot({ path: path.join(SHOTS, "landing.png"), fullPage: true });
+await page.screenshot({ path: path.join(SHOTS, "landing-hero.png"), fullPage: false });
 await page.goto(`${DASH}/login`, { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(900);
 await page.screenshot({ path: path.join(SHOTS, "login.png"), fullPage: true });
@@ -148,9 +158,15 @@ const ctx2 = await browser.newContext({
   recordVideo: { dir: RAW, size: { width: 1440, height: 900 } },
 });
 const page2 = await ctx2.newPage();
-await page2.goto(`${DASH}/login`, { waitUntil: "domcontentloaded" });
-await page2.waitForTimeout(900);
-await uiLogin(page2);
+await page2.goto(`${DASH}/`, { waitUntil: "domcontentloaded" });
+await page2.waitForTimeout(2200);
+await page2.getByRole("link", { name: "Sign in", exact: true }).first().click();
+await page2.waitForURL("**/login", { timeout: 10000 });
+await page2.getByLabel("Email").fill(EMAIL);
+await page2.getByLabel("Password").fill(PASSWORD);
+await page2.getByRole("button", { name: /Sign in/ }).click();
+await page2.waitForURL("**/overview", { timeout: 30000 });
+await page2.waitForTimeout(1200);
 await page2.waitForTimeout(900);
 await page2.getByRole("link", { name: "Tasks", exact: true }).first().click();
 await page2.waitForTimeout(1700);

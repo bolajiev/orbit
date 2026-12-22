@@ -10,21 +10,21 @@ type Size = "sm" | "md" | "lg" | "icon";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-accent-600 text-white shadow-[0_8px_24px_-10px_rgba(124,58,237,0.8)] hover:bg-accent-500 focus-visible:ring-accent-400/50 border border-accent-400/30",
+    "border border-white/70 bg-bone-50 text-ink-950 shadow-[0_1px_0_rgba(255,255,255,0.65)_inset] hover:bg-white focus-visible:ring-accent-300/50",
   secondary:
-    "border border-white/10 bg-white/[0.04] text-zinc-200 hover:border-white/15 hover:bg-white/[0.07] focus-visible:ring-white/20",
+    "border border-white/[0.11] bg-white/[0.035] text-bone-100 hover:border-white/[0.18] hover:bg-white/[0.065] focus-visible:ring-white/20",
   outline:
-    "border border-accent-400/30 bg-accent-500/[0.06] text-accent-100 hover:bg-accent-500/15 focus-visible:ring-accent-400/40",
-  ghost: "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100 focus-visible:ring-white/20",
+    "border border-accent-400/35 bg-accent-400/[0.07] text-accent-100 hover:bg-accent-400/[0.13] focus-visible:ring-accent-300/40",
+  ghost: "text-bone-400 hover:bg-white/[0.05] hover:text-bone-50 focus-visible:ring-white/20",
   danger:
-    "border border-rose-400/30 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 focus-visible:ring-rose-400/40",
+    "border border-rose-400/25 bg-rose-500/[0.08] text-rose-200 hover:bg-rose-500/[0.14] focus-visible:ring-rose-400/40",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-xs gap-1.5 rounded-lg",
-  md: "h-9 px-3.5 text-sm gap-2 rounded-lg",
-  lg: "h-10 px-4 text-sm gap-2 rounded-lg",
-  icon: "h-8 w-8 rounded-lg",
+  sm: "h-8 px-3 text-xs gap-1.5 rounded-[9px]",
+  md: "h-9 px-3.5 text-[13px] gap-2 rounded-[10px]",
+  lg: "h-11 px-5 text-sm gap-2 rounded-[11px]",
+  icon: "h-8 w-8 rounded-[9px]",
 };
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

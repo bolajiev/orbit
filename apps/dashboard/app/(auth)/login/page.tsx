@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Lock, Mail } from "lucide-react";
 import { api, errorMessage } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Field";
@@ -32,55 +31,63 @@ export default function LoginPage() {
 
   return (
     <div className="animate-fade-in">
-      <h2 className="text-2xl font-semibold tracking-tight text-white">Welcome back</h2>
-      <p className="mt-1.5 text-sm text-zinc-500">
-        Sign in to your Orbit workspace and pick up where your agent left off.
+      <p className="mb-4 font-mono text-[11px] text-accent-300">welcome back</p>
+      <h2 className="font-display text-[3.35rem] font-normal leading-[0.92] tracking-[-0.015em] text-bone-50">
+        Sign in to
+        <br />
+        your workspace.
+      </h2>
+      <p className="mt-4 text-[13.5px] leading-relaxed text-bone-400">
+        Pick up where you left off. Orbit has kept the state, the memory and the
+        deliverables in place.
       </p>
-      <form onSubmit={submit} className="mt-7 space-y-4">
+
+      <form onSubmit={submit} className="mt-8 space-y-5">
         {error ? <ErrorBanner message={error} onDismiss={() => setError("")} /> : null}
         <div>
-          <Label htmlFor="email">Email</Label>
-          <div className="relative">
-            <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="pl-9"
-            />
-          </div>
+          <Label htmlFor="email">Email address</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            autoFocus
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="h-11 text-[14px]"
+          />
         </div>
         <div>
           <Label htmlFor="password">Password</Label>
-          <div className="relative">
-            <Lock className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••"
-              className="pl-9"
-            />
-          </div>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Your password"
+            className="h-11 text-[14px]"
+          />
         </div>
-        <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy}>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          className="mt-1 w-full"
+          loading={busy}
+        >
           Sign in
-          {!busy ? <ArrowRight className="h-4 w-4" /> : null}
         </Button>
       </form>
-      <p className="mt-6 text-center text-xs text-zinc-500">
+
+      <div className="mt-8 border-t border-white/[0.08] pt-5 text-[13px] text-bone-500">
         New to Orbit?{" "}
         <Link href="/register" className="orbit-link font-medium">
-          Create an account
+          Create a workspace
         </Link>
-      </p>
+      </div>
     </div>
   );
 }

@@ -9,6 +9,14 @@ test.describe("mobile responsive layout", () => {
     request,
   }) => {
     const errors = watchPageErrors(page);
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: /Close the tab\. Orbit keeps going\./ }),
+    ).toBeVisible();
+    const landingOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(landingOverflow).toBeLessThanOrEqual(1);
     await apiRegister(page.context().request, undefined, "Mobile Tester");
     await page.goto("/overview");
     await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();

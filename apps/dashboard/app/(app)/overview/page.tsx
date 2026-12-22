@@ -112,7 +112,6 @@ export default function OverviewPage() {
         ? `${agent.current_task_count} executing · ${agent.queue_count} queued`
         : "Checking runtime",
       icon: Activity,
-      tone: "text-emerald-300 bg-emerald-500/10 border-emerald-400/20",
       live: true,
     },
     {
@@ -120,7 +119,6 @@ export default function OverviewPage() {
       value: String(activeTasks.length),
       detail: `${completedCount} completed total`,
       icon: ListChecks,
-      tone: "text-accent-200 bg-accent-500/10 border-accent-400/25",
     },
     {
       label: "Scheduled work",
@@ -129,7 +127,6 @@ export default function OverviewPage() {
         ? `Next ${relativeTime(enabledSchedules[0].next_run_at)}`
         : "Nothing scheduled",
       icon: CalendarClock,
-      tone: "text-sky-300 bg-sky-500/10 border-sky-400/20",
     },
     {
       label: "Deliverables",
@@ -138,7 +135,6 @@ export default function OverviewPage() {
         ? `Latest ${relativeTime(recentArtifacts[0].created_at)}`
         : "No reports yet",
       icon: FileText,
-      tone: "text-violet-200 bg-violet-500/10 border-violet-400/20",
     },
   ];
 
@@ -170,28 +166,17 @@ export default function OverviewPage() {
             const Icon = stat.icon;
             return (
               <div key={stat.label} className="orbit-card p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-zinc-500">
-                      {stat.label}
-                    </div>
-                    <div className="mt-2 flex items-baseline gap-2">
-                      <span className="text-2xl font-semibold tracking-tight text-white">
-                        {loading ? "…" : stat.value}
-                      </span>
-                      {stat.live ? <Dot className="bg-emerald-400" pulse /> : null}
-                    </div>
-                    <div className="mt-1 truncate text-[11px] text-zinc-500">{stat.detail}</div>
-                  </div>
-                  <span
-                    className={cn(
-                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border",
-                      stat.tone,
-                    )}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </span>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[11.5px] font-medium text-bone-500">{stat.label}</span>
+                  <Icon className="h-3.5 w-3.5 text-bone-600" />
                 </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="font-display text-[2.35rem] font-normal leading-none text-bone-50">
+                    {loading ? "…" : stat.value}
+                  </span>
+                  {stat.live ? <Dot className="bg-accent-300" pulse /> : null}
+                </div>
+                <div className="mt-2 truncate text-[11.5px] text-bone-500">{stat.detail}</div>
               </div>
             );
           })}

@@ -1,4 +1,6 @@
-import "@fontsource-variable/inter";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/jetbrains-mono";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
@@ -6,13 +8,13 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Orbit — Personal Operating Agent",
   description:
-    "Give Orbit a goal. It plans the work, executes the steps, remembers what matters, and reports back.",
+    "Close the tab. Orbit keeps going. A personal operating agent that plans real work, runs real tools, and reports back.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#07070a",
+  themeColor: "#08080b",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

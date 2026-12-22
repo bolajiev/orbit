@@ -13,13 +13,13 @@ Target length: 2–3 minutes. Record the real running build; do not narrate feat
    .venv/bin/python scripts/seed_demo.py
    ```
    Demo credentials: `demo@orbit.local` / `orbit-demo-2026` (local demo only; change before any public deployment).
-3. Open `http://localhost:3010`, sign in, land on **Overview**.
+3. Open `http://localhost:3010`, start on the landing page ("Close the tab. Orbit keeps going."), then sign in via **Sign in** and land on **Overview**.
 4. Prepare a second browser window (or tab) on `/login` for Scene 5.
 5. For an in-Sprite recording: complete `scripts/deploy.sh`, connect GitHub or Box in the Fly.io dashboard, grant the Sprite access, and run `scripts/connector_proof.py` first. The Integrations page should show **Connected** and a passing test. Record that page for Scene 4.
 
 ## Scene 1 — Product introduction (0:00–0:20)
 
-Show the Overview dashboard: Orbit brand, objective composer, agent runtime online, active tasks, recent activity, upcoming work, deliverables.
+Show the landing page: the serif promise, the interrupted run diagram (browser closure marker, delivered report on paper), and then sign in to the Overview dashboard with the composer, agent runtime online, active tasks, recent activity, upcoming work and deliverables.
 
 Narration:
 > "Orbit is a personal operating agent. Instead of only answering questions, it plans and executes work on a persistent cloud runtime — and keeps going when I close the tab."

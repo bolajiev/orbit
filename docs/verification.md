@@ -14,10 +14,10 @@ Result (captured in `/tmp/orbit-final-test.log`, summarized here):
 
 | Stage | Result |
 |---|---|
-| Backend unit + integration (`pytest tests/unit tests/integration -q`) | **47 passed** in 87.89s |
+| Backend unit + integration (`pytest tests/unit tests/integration -q`) | **47 passed** in 118.39s |
 | Dashboard `tsc --noEmit` | **passed** (0 errors) |
 | Dashboard production build (`next build`) | **passed** (Next.js 16.5.3, 13 routes) |
-| Playwright E2E (`npx playwright test`, 10 tests, real API + Next + local gateway test double) | **10 passed** (4.3m) |
+| Playwright E2E (`npx playwright test`, 11 tests, real API + Next + local gateway test double) | **11 passed** (5.5m) |
 
 The E2E run starts a fresh SQLite data directory in `/tmp`, a local HTTP gateway double on `127.0.0.1:8099` **for connector-adapter UI tests only**, FastAPI on `127.0.0.1:8010`, and the production Next.js build on `127.0.0.1:3010`. It cleans up all processes on exit.
 
@@ -26,26 +26,27 @@ The E2E run starts a fresh SQLite data directory in `/tmp`, a local HTTP gateway
 - **Unit (28):** task/step state transitions and invalid-transition enforcement; atomic claim/cancel; planner schema/tool/arg/dependency/risk normalization; policy destructive/unknown/argument/approval-binding/budget checks; heuristic plans for research/reminder/memory/GitHub/Box/fallback connector; memory retrieval scoping/ranking/FTS/secret rejection; research claim/pricing extraction and transient vs 404 fetch behavior; model client structured output fallback, retries, timeout, invalid JSON, tool-call parsing, budget guard, streaming, cost/token usage; connector discovery parsing/redaction/unavailable truthfulness; connector client path safety; scheduler cron/timezone/once validation, SQLite trigger/dedupe/poller, Sprite Automation adapter PUT/PATCH/DELETE and error redaction.
 - **Integration (19):** auth/cookies/CSRF/logout/error shapes; ownership isolation across users; complete objective with ≥3 steps, artifact, events, SSE + Last-Event-ID replay, activity, agent status, episodic memory, memory persistence and login after full app restart; browser-closure independence; cancellation stops future steps and marks in-flight cancelled; safe read recovery retries without repeating completed steps; ambiguous in-flight external write recovery pauses for review, approves once, rejects without write; GitHub read through gateway URL with no auth headers and event capture; external GitHub issue approval binding, argument-change supersede, approve/reject; Box upload multipart approval and verified file ID; integration status/test read-only calls and last-check recording; LLM planner success/correction/fail-closed; transient retry then success; bounded retry exhaustion; non-retryable error no retry; schedule CRUD/validation/local scheduler fires once; internal trigger auth/dedupe/disabled; LLM usage/cost recording.
 
-### Browser E2E tests (10)
+### Browser E2E tests (11)
 
 1. `approval.spec.ts` — connected gateway providers, test connection via gateway, truthful OpenRouter “Setup required” state.
 2. `approval.spec.ts` — external GitHub write pauses for approval; approve executes exactly once; reject sends no write and fails `APPROVAL_REJECTED`.
-3. `auth.spec.ts` — unauthenticated visitors redirect to login.
-4. `auth.spec.ts` — register through UI, reload session, sign out, wrong password error, sign in again.
-5. `auth.spec.ts` — all 7 primary navigation screens render for a new workspace.
-6. `closure.spec.ts` — submit task, close browser context, wait, reopen fresh context, see persisted completed task/timeline/deliverable.
-7. `memory_projects.spec.ts` — create memory in UI, search, new browser context still sees memory, delete with confirmation.
-8. `memory_projects.spec.ts` — create project in UI, task appears, search/filter empty state and clear filters.
-9. `responsive.spec.ts` — 390×844 mobile navigation drawer and no horizontal overflow on overview/memory/tasks.
-10. `workflow.spec.ts` — complete research objective with real Wikipedia research, live SSE timeline, plan, generated report opened in viewer (Executive Summary, Comparison, Sources, retrieval timestamps), scheduled follow-up, Deliverables page, Memory episodic entry, Tasks list.
+3. `auth.spec.ts` — landing page (“Close the tab. Orbit keeps going.”) explains the product, has no horizontal overflow, and routes into registration with the redesigned auth screen.
+4. `auth.spec.ts` — unauthenticated visitors redirect to login.
+5. `auth.spec.ts` — register through UI, reload session, sign out, wrong password error, sign in again.
+6. `auth.spec.ts` — all 7 primary navigation screens render for a new workspace.
+7. `closure.spec.ts` — submit task, close browser context, wait, reopen fresh context, see persisted completed task/timeline/deliverable.
+8. `memory_projects.spec.ts` — create memory in UI, search, new browser context still sees memory, delete with confirmation.
+9. `memory_projects.spec.ts` — create project in UI, task appears, search/filter empty state and clear filters.
+10. `responsive.spec.ts` — 390×844 mobile landing + navigation drawer, no horizontal overflow on landing/overview/memory/tasks.
+11. `workflow.spec.ts` — complete research objective with real Wikipedia research, live SSE timeline, plan, generated report opened in viewer (Executive Summary, Comparison, Sources, retrieval timestamps), scheduled follow-up, Deliverables page, Memory episodic entry, Tasks list.
 
-Final run exit code: **0** (`/tmp/orbit-final-test.log`).
+Final run exit code: **0** (`/tmp/orbit-redesign-test.log`): 47 backend tests + 11 Playwright E2E tests passed after the landing/auth/dashboard visual redesign.
 
 ## Real workflow evidence observed
 
 - Two real objectives ran during the recorded demo **without** any connector gateway: the six-step research/plan/report/schedule workflow completed with 5 real Wikipedia sources fetched, a sourced Markdown report (around 10 KB) with inline `[1]…[5]` citations and explicit “no public pricing figures were found / not verified” labeling, a durable schedule for tomorrow 09:00 UTC, an episodic memory, and a truthful `connector.status` → `mode: unavailable` step.
 - Source titles in the recorded run: Neura Robotics, Universal Robots, Mantis Robotics, X Square Robot, PickNik Robotics. Funding/acquisition sentences were not reported as prices; pricing absent from those sources was labeled unverified.
-- Demo video: `docs/demo/orbit-demo.mp4` — 87.24s, H.264, 1440×900, 1.3 MB. Recorded from the real local runtime: sign in → submit objective → live timeline → report viewer → Deliverables → Memory → Integrations (truthful unavailable banner) → reopen in a new session.
+- Demo video: `docs/demo/orbit-demo.mp4` — 96.28s, H.264, 1440×900, 1.8 MB. Recorded from the real local runtime: landing page → sign in → submit objective → live timeline → report viewer → Deliverables → Memory → Integrations (truthful unavailable banner) → reopen in a new session.
 - Screenshots in `docs/screenshots/`: login, overview, tasks, task-detail, report-preview, memory, deliverables, projects, integrations, settings, mobile-overview, mobile-task.
 
 ## Fly.io live deployment verification (first app on Machines)

@@ -4,7 +4,9 @@
 
 Built with **FastAPI + SQLite + Next.js (TypeScript) + Fly Sprites Connectors + Sprites Automations**.
 
-![Orbit Overview](docs/screenshots/overview.png)
+![Orbit landing page](docs/screenshots/landing-hero.png)
+
+*Close the tab. Orbit keeps going.* [Full landing page](docs/screenshots/landing.png) · [Dashboard overview](docs/screenshots/overview.png)
 
 ## Build status — implemented vs pending
 
@@ -18,7 +20,7 @@ Built with **FastAPI + SQLite + Next.js (TypeScript) + Fly Sprites Connectors + 
 | External write approval binding (GitHub issue, Box upload) | **Implemented & tested** | Exact-argument hash binding, supersede on change, reject flow |
 | Schedules: SQLite + Sprite Automation registration + internal trigger | **Implemented & tested** | Automation adapter tested against an HTTP stub; SQLite poller safety net |
 | Restart recovery (safe read retry, ambiguous external write review) | **Implemented & tested** | Completed steps never repeated |
-| Next.js dashboard (7 sections, auth, live task timeline, mobile) | **Implemented & tested** | 10 Playwright browser tests |
+| Next.js dashboard + landing/auth redesign (7 sections, real SSE timeline, mobile) | **Implemented & tested** | 11 Playwright browser tests |
 | **Fly.io account + first app on Fly Machines** | **Live** | <https://orbit-personal-agent.fly.dev> — deployed 2026-12-22, machine restarted and volume persistence verified |
 | **Real Fly.io Sprite deployment** | **Not executed yet** | Fly.io account now exists and the app runs on a Fly Machine (`fra`), but a Sprite has not been created/run |
 | **Real Sprites Connector proof request** | **Not executed in this environment** | Requires a Sprite + connected provider; script ready (`scripts/connector_proof.py`) |
@@ -44,6 +46,10 @@ This is a **Fly.io Machine** deployment (not a Fly.io Sprite). The Sprite deploy
 |---|---|
 | ![Task detail](docs/screenshots/task-detail.png) | ![Report preview](docs/screenshots/report-preview.png) |
 
+| Landing page | Login |
+|---|---|
+| ![Landing page](docs/screenshots/landing.png) | ![Login](docs/screenshots/login.png) |
+
 | Integrations (truthful local status) | Memory | Deliverables |
 |---|---|---|
 | ![Integrations](docs/screenshots/integrations.png) | ![Memory](docs/screenshots/memory.png) | ![Deliverables](docs/screenshots/deliverables.png) |
@@ -58,9 +64,9 @@ This is a **Fly.io Machine** deployment (not a Fly.io Sprite). The Sprite deploy
 
 ## Demo video
 
-▶ **[docs/demo/orbit-demo.mp4](docs/demo/orbit-demo.mp4)** — 87-second screen recording of the real local runtime:
+▶ **[docs/demo/orbit-demo.mp4](docs/demo/orbit-demo.mp4)** — 96-second screen recording of the real local runtime:
 
-1. Sign in to the seeded workspace.
+1. Land on the Orbit landing page, sign in to the seeded workspace.
 2. Submit the robotics research objective from the Overview composer.
 3. Watch Orbit plan and execute real steps (memory retrieval, Wikipedia research search + fetch, sourced report generation, connector status check, schedule creation).
 4. Open the generated Markdown report with citations and explicit “unverified pricing” language.

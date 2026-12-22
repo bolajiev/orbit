@@ -19,7 +19,7 @@ export function Label({
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...props }, ref) {
-    return <input ref={ref} className={cn("orbit-input h-9", className)} {...props} />;
+    return <input ref={ref} className={cn("orbit-input h-10", className)} {...props} />;
   },
 );
 
@@ -33,7 +33,7 @@ export const Textarea = forwardRef<
 export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
   function Select({ className, children, ...props }, ref) {
     return (
-      <select ref={ref} className={cn("orbit-input h-9 appearance-none bg-ink-900 pr-8", className)} {...props}>
+      <select ref={ref} className={cn("orbit-input h-10 appearance-none bg-ink-900 pr-8", className)} {...props}>
         {children}
       </select>
     );

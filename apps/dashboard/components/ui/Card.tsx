@@ -34,7 +34,7 @@ export function CardTitle({
   children: React.ReactNode;
 }) {
   return (
-    <h2 className={cn("text-sm font-semibold tracking-tight text-zinc-100", className)}>
+    <h2 className={cn("text-[13.5px] font-semibold tracking-[-0.005em] text-bone-50", className)}>
       {children}
     </h2>
   );
@@ -47,7 +47,7 @@ export function CardDescription({
   className?: string;
   children: React.ReactNode;
 }) {
-  return <p className={cn("mt-1 text-xs leading-relaxed text-zinc-500", className)}>{children}</p>;
+  return <p className={cn("mt-1 text-xs leading-relaxed text-bone-500", className)}>{children}</p>;
 }
 
 export function CardContent({

@@ -136,9 +136,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (authState !== "authed" || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-zinc-500">
+        <div className="flex flex-col items-center gap-3 text-bone-500">
           <OrbitMark className="h-10 w-10 animate-pulse-soft" />
-          <span className="text-xs uppercase tracking-[0.2em]">Connecting to Orbit</span>
+          <span className="font-display text-xl italic text-bone-400">Connecting to Orbit</span>
         </div>
       </div>
     );
@@ -150,7 +150,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between px-5">
-        <OrbitLogo />
+        <OrbitLogo href="/overview" />
         <button
           type="button"
           className="rounded-lg p-1.5 text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-200 lg:hidden"
@@ -163,7 +163,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
-            <div className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
+            <div className="mb-2.5 px-3 text-[11px] font-medium text-bone-600">
               {group.label}
             </div>
             <div className="space-y-0.5">
@@ -178,8 +178,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className={cn(
                       "group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors",
                       active
-                        ? "bg-accent-500/[0.12] text-white"
-                        : "text-zinc-400 hover:bg-white/[0.035] hover:text-zinc-100",
+                        ? "bg-accent-400/[0.11] text-bone-50"
+                        : "text-bone-400 hover:bg-white/[0.035] hover:text-bone-50",
                     )}
                   >
                     {active ? (
@@ -188,7 +188,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Icon
                       className={cn(
                         "h-4 w-4 shrink-0",
-                        active ? "text-accent-300" : "text-zinc-500 group-hover:text-zinc-300",
+                        active ? "text-accent-300" : "text-bone-600 group-hover:text-bone-300",
                       )}
                     />
                     {item.label}
@@ -200,27 +200,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ))}
       </nav>
       <div className="border-t border-white/[0.06] px-3 py-3">
-        <div className="mb-3 rounded-lg border border-white/[0.05] bg-white/[0.02] px-3 py-2.5">
-          <p className="text-[11px] leading-relaxed text-zinc-500">
+        <div className="mb-3 border-l border-accent-400/60 pl-3">
+          <p className="font-display text-[17px] italic leading-[1.15] text-bone-300">
             Your work doesn&apos;t stop when you close the tab.
           </p>
         </div>
         <div className="flex items-center gap-2.5 rounded-lg px-2 py-1.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent-400/20 bg-accent-500/10 text-[11px] font-semibold text-accent-200">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-bone-50/[0.06] text-[11px] font-semibold text-bone-100">
             {initials(user)}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-medium text-zinc-200">
+            <div className="truncate text-xs font-medium text-bone-100">
               {user.display_name || user.email.split("@")[0]}
             </div>
-            <div className="truncate text-[11px] text-zinc-500">{user.email}</div>
+            <div className="truncate text-[11px] text-bone-500">{user.email}</div>
           </div>
           <button
             type="button"
             onClick={handleLogout}
             disabled={logoutBusy}
             title="Sign out"
-            className="rounded-md p-1.5 text-zinc-500 transition hover:bg-white/[0.06] hover:text-zinc-200 disabled:opacity-50"
+            className="rounded-md p-1.5 text-bone-500 transition hover:bg-white/[0.06] hover:text-bone-100 disabled:opacity-50"
           >
             <LogOut className="h-3.5 w-3.5" />
           </button>
@@ -233,7 +233,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <AuthContext.Provider value={authValue}>
       <div className="min-h-screen">
         {/* Desktop sidebar */}
-        <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-white/[0.06] bg-ink-900/70 backdrop-blur-xl lg:block">
+        <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-white/[0.06] bg-ink-900/80 backdrop-blur-xl lg:block">
           {sidebar}
         </aside>
 
@@ -252,7 +252,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ) : null}
 
         <div className="lg:pl-60">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-white/[0.06] bg-ink-950/75 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-white/[0.06] bg-ink-950/80 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
@@ -262,11 +262,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <span className="truncate text-sm font-medium text-zinc-300">
+              <span className="truncate text-[13px] font-medium text-bone-200">
                 {pageTitle(pathname)}
               </span>
-              <span className="hidden items-center gap-1.5 text-[11px] text-zinc-600 sm:inline-flex">
-                <span className="h-1 w-1 rounded-full bg-zinc-600" />
+              <span className="hidden items-center gap-1.5 text-[11px] text-bone-600 sm:inline-flex">
+                <span className="h-1 w-1 rounded-full bg-bone-600" />
                 {pathname.startsWith("/tasks/") ? (
                   <span className="font-mono">{pathname.split("/").pop()?.slice(0, 14)}</span>
                 ) : (
@@ -278,12 +278,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 href="/integrations"
                 className={cn(
-                  "hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition sm:inline-flex",
+                  "hidden items-center gap-1.5 rounded-[9px] border px-2.5 py-1.5 text-[11px] font-medium transition sm:inline-flex",
                   connectedNames.length > 0
                     ? "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-300 hover:bg-emerald-400/10"
                     : gatewayReady
                       ? "border-sky-400/20 bg-sky-400/[0.06] text-sky-300 hover:bg-sky-400/10"
-                      : "border-white/[0.08] bg-white/[0.025] text-zinc-400 hover:border-white/15 hover:text-zinc-200",
+                      : "border-white/[0.08] bg-white/[0.025] text-bone-400 hover:border-white/15 hover:text-bone-100",
                 )}
                 title={
                   connectedNames.length > 0
@@ -301,7 +301,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     : "Connectors unavailable"}
               </Link>
               <span
-                className="hidden items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.025] px-2.5 py-1 text-[11px] font-medium text-zinc-300 md:inline-flex"
+                className="hidden items-center gap-1.5 rounded-[9px] border border-white/[0.07] bg-white/[0.025] px-2.5 py-1.5 text-[11px] font-medium text-bone-300 md:inline-flex"
                 title={status ? `Last checked ${relativeTime(status.time)}` : "Agent status"}
               >
                 <span className="relative flex h-1.5 w-1.5">
@@ -310,14 +310,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </span>
                 Agent online
                 {status ? (
-                  <span className="text-zinc-500">
+                  <span className="text-bone-500">
                     · {status.current_task_count} running
                   </span>
                 ) : null}
               </span>
               <Link
                 href="/overview#composer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-accent-400/30 bg-accent-600 px-3 text-xs font-medium text-white shadow-[0_6px_20px_-10px_rgba(124,58,237,0.9)] transition hover:bg-accent-500"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-white/70 bg-bone-50 px-3 text-xs font-medium text-ink-950 transition hover:bg-white"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">New task</span>

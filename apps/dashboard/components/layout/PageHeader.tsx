@@ -8,11 +8,15 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-white">{title}</h1>
+        <h1 className="font-display text-[2.5rem] font-normal leading-[0.98] tracking-[-0.01em] text-bone-50 sm:text-[2.85rem]">
+          {title}
+        </h1>
         {description ? (
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-zinc-500">{description}</p>
+          <p className="mt-2.5 max-w-2xl text-[13.5px] leading-relaxed text-bone-400">
+            {description}
+          </p>
         ) : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
@@ -29,7 +33,7 @@ export function ErrorBanner({
 }) {
   if (!message) return null;
   return (
-    <div className="flex items-start justify-between gap-3 rounded-lg border border-rose-400/25 bg-rose-500/[0.08] px-3.5 py-2.5 text-xs leading-relaxed text-rose-200">
+    <div className="flex items-start justify-between gap-3 rounded-[10px] border border-rose-400/25 bg-rose-500/[0.07] px-3.5 py-2.5 text-xs leading-relaxed text-rose-200">
       <span className="break-words">{message}</span>
       {onDismiss ? (
         <button

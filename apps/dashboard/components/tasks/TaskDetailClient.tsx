@@ -310,7 +310,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
               {detail.execution_mode}
             </span>
           </div>
-          <h1 className="max-w-4xl break-words text-xl font-semibold leading-snug tracking-tight text-white sm:text-2xl">
+          <h1 className="max-w-4xl break-words font-display text-[2.1rem] font-normal leading-[1.04] tracking-[-0.01em] text-bone-50 sm:text-[2.6rem]">
             {detail.objective}
           </h1>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500">
@@ -371,7 +371,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-sm font-semibold text-amber-100">Approval required</h2>
+                      <h2 className="font-display text-[1.85rem] font-normal leading-none text-amber-50">Approval required</h2>
                       <Badge className="border-amber-400/25 bg-amber-400/[0.08] text-amber-200">
                         External write
                       </Badge>
@@ -447,7 +447,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                     <CheckCircle2 className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="text-sm font-semibold text-emerald-100">Task completed</h2>
+                    <h2 className="font-display text-[1.95rem] font-normal leading-none text-emerald-50">Task completed</h2>
                     <p className="mt-1.5 break-words text-sm leading-relaxed text-zinc-200">
                       {detail.result_summary || "Orbit completed this objective."}
                     </p>
@@ -480,7 +480,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                     <XCircle className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="text-sm font-semibold text-rose-100">
+                    <h2 className="font-display text-[1.95rem] font-normal leading-none text-rose-50">
                       Task failed{" "}
                       {detail.error_code ? (
                         <code className="ml-1 rounded border border-rose-400/20 bg-rose-500/[0.08] px-1.5 py-0.5 font-mono text-[10px] text-rose-200">
@@ -507,7 +507,7 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                   <Ban className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-zinc-200">Task cancelled</h2>
+                  <h2 className="font-display text-[1.95rem] font-normal leading-none text-bone-100">Task cancelled</h2>
                   <p className="mt-1 text-xs leading-relaxed text-zinc-500">
                     Cancellation was acknowledged at {formatDateTime(detail.completed_at)}. No new
                     steps started after cancellation; any in-flight call was marked cancelled.

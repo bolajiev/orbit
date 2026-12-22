@@ -1,10 +1,32 @@
 import { expect, test } from "@playwright/test";
 import { E2E_PASSWORD, uniqueEmail, watchPageErrors } from "./helpers";
 
+test("landing page explains the product and routes to auth", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: /Close the tab\. Orbit keeps going\./ }),
+  ).toBeVisible();
+  await expect(page.getByText("One closed tab. One finished run.")).toBeVisible();
+  await expect(page.getByText("Robotics Company Comparison").first()).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+  await page.getByRole("link", { name: "Create your workspace" }).first().click();
+  await expect(page).toHaveURL(/\/register$/);
+  await expect(
+    page.getByRole("heading", { name: /Give Orbit its first goal\./ }),
+  ).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("unauthenticated visitors are redirected to login", async ({ page }) => {
   await page.goto("/overview");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Sign in to your workspace\./ }),
+  ).toBeVisible();
   await page.goto("/tasks");
   await expect(page).toHaveURL(/\/login$/);
 });
@@ -14,8 +36,10 @@ test("register, reload session, sign out and sign back in through the UI", async
   const email = uniqueEmail("auth-ui");
 
   await page.goto("/register");
-  await expect(page.getByRole("heading", { name: "Create your workspace" })).toBeVisible();
-  await page.getByLabel("Display name").fill("UI Tester");
+  await expect(
+    page.getByRole("heading", { name: /Give Orbit its first goal\./ }),
+  ).toBeVisible();
+  await page.getByLabel("Your name").fill("UI Tester");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(E2E_PASSWORD);
   await page.getByRole("button", { name: /Create workspace/ }).click();
