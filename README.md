@@ -19,11 +19,24 @@ Built with **FastAPI + SQLite + Next.js (TypeScript) + Fly Sprites Connectors + 
 | Schedules: SQLite + Sprite Automation registration + internal trigger | **Implemented & tested** | Automation adapter tested against an HTTP stub; SQLite poller safety net |
 | Restart recovery (safe read retry, ambiguous external write review) | **Implemented & tested** | Completed steps never repeated |
 | Next.js dashboard (7 sections, auth, live task timeline, mobile) | **Implemented & tested** | 10 Playwright browser tests |
-| **Real Fly.io Sprite deployment** | **Not executed in this environment** | Built in a plain Linux development VM with no Fly.io account/Sprite |
+| **Fly.io account + first app on Fly Machines** | **Live** | <https://orbit-personal-agent.fly.dev> — deployed 2026-12-22, machine restarted and volume persistence verified |
+| **Real Fly.io Sprite deployment** | **Not executed yet** | Fly.io account now exists and the app runs on a Fly Machine (`fra`), but a Sprite has not been created/run |
 | **Real Sprites Connector proof request** | **Not executed in this environment** | Requires a Sprite + connected provider; script ready (`scripts/connector_proof.py`) |
 | Published repo / social post / official submission | **Not performed** | Requires the team's GitHub account, demo link and X/Bluesky/LinkedIn/Reddit post |
 
-> **Honesty note:** this build does **not** claim competition compliance for the Sprite/connector requirement yet. The integration paths follow the current official Sprites 2 docs and are covered by tests against a clearly labeled local HTTP test double, but a real Sprite run and real connector request must be performed before submitting. See [docs/connector-proof.md](docs/connector-proof.md) and [Known limitations](#known-limitations).
+> **Honesty note:** the Fly.io account is active and Orbit is deployed live on a regular Fly.io Machine (see below). This build still does **not** claim competition compliance for the Sprite/connector requirement: the integration paths follow the current official Sprites 2 docs and are covered by tests against a clearly labeled local HTTP test double, but a real Fly.io Sprite run and real connector request must be performed before submitting. See [docs/connector-proof.md](docs/connector-proof.md) and [Known limitations](#known-limitations).
+
+## Live Fly.io deployment (first app)
+
+- **App:** `orbit-personal-agent` (personal org) · **URL:** <https://orbit-personal-agent.fly.dev>
+- **Machine:** `9080e60eead578` — shared-cpu-1x, 1GB RAM, region `fra` (Frankfurt), auto-stop/auto-start enabled
+- **Volume:** `orbit` (1 GB) mounted at `/data/orbit` for SQLite state and artifacts
+- **Secrets:** `ORBIT_SESSION_SECRET` and `ORBIT_INTERNAL_TOKEN` stored as Fly secrets; `ORBIT_APP_ENV=production`, `ORBIT_COOKIE_SECURE=true`
+- **Health check:** `GET /api/health` passing (`1 total, 1 passing`)
+- **Smoke test on the live Machine:** registered an account, created a project/memory/task, completed a 3-step run, downloaded the 1.3 KB Markdown artifact; restarted the Machine and confirmed login, completed task, artifact download and episodic memory persisted on the volume.
+- **Redeploy future changes:** `fly deploy -a orbit-personal-agent`
+
+This is a **Fly.io Machine** deployment (not a Fly.io Sprite). The Sprite deployment script (`scripts/deploy.sh`) remains the next step for competition compliance.
 
 ## Screenshots
 
@@ -154,7 +167,7 @@ Orbit is designed to run as one service inside a **Sprites 2** Sprite:
 6. For scheduled work, set `ORBIT_SPRITE_NAME` and a scoped `ORBIT_SPRITES_TOKEN` (actions `automations`, `start`, `stop`, `exec`) in `.env`. New schedules register real Sprite Automations via the Sprites 2 HTTP API (`PUT /v1/sprites/{sprite}/automations/{name}`) running `scripts/run_schedule.sh`; the SQLite poller remains a persisted safety net.
 7. Make the Sprite URL reachable to your browser (`fly sprites config update -o <org> orbit --url-auth public` or stay signed in to Fly.io for the private URL).
 
-A multi-stage `Dockerfile` is also included for container-based hosting (`scripts/start_prod.sh` as CMD, `/data/orbit` volume, non-root `orbit` user, healthcheck).
+A multi-stage `Dockerfile` is included and is what currently runs the live Fly.io app (`https://orbit-personal-agent.fly.dev`): Next.js standalone output (~127 MB image), FastAPI, `/data/orbit` volume, root entrypoint that fixes volume ownership then drops to the non-root `orbit` user via `setpriv`, and a healthcheck. `fly.toml` contains the Machine, volume mount, HTTPS, and `/api/health` check configuration; deploy changes with `fly deploy -a orbit-personal-agent`.
 
 > The deployment script and Dockerfile were authored against current Sprites 2 docs but **were not executed on a live Fly.io Sprite in this environment** (no Fly.io account/credentials here). Verify on your Sprite.
 
@@ -281,14 +294,14 @@ Summary (full details in [docs/security.md](docs/security.md)):
 
 ## Known limitations
 
-- **Real Sprite/Connector proof pending.** This build was produced in a plain Linux development VM without a Fly.io account or Sprite gateway. Real Fly.io Sprite deployment, a real Sprites Connector request, and competition submission steps remain to be performed by the team; see `docs/connector-proof.md`.
+- **Real Sprite/Connector proof pending.** Fly.io account signup is complete and Orbit is live on a Fly Machine (`https://orbit-personal-agent.fly.dev`), but this build was produced without a Fly.io Sprite runtime or Sprites Connector gateway. Real Sprite deployment, a real Sprites Connector request, and competition submission steps remain; see `docs/connector-proof.md`.
 - **Demo video is local and silent.** `docs/demo/orbit-demo.mp4` is an unedited screen capture of the local runtime (no narration/audio); connector approval is covered by automated tests with a labeled local gateway double, not shown as a live connector in the video.
 - **Research source.** The built-in research provider uses the public Wikipedia API and bounded direct URL fetching; other search providers/connectors are not configured. Pricing is often absent from retrieval sources and is explicitly labeled unverified rather than estimated. Malformed/blocked external sites may fail to fetch and are reported as limitations.
 - **Model integration.** A provider-neutral OpenAI-compatible client, structured output, tool-call parsing, streaming, retries, usage/cost recording and LLM planner with one bounded correction are implemented and tested against a stub provider. The default demo runs the deterministic heuristic planner (`ORBIT_PLANNER_MODE=heuristic`) and does not require a paid model key.
 - **Scheduling.** Without `ORBIT_SPRITES_TOKEN`/`ORBIT_SPRITE_NAME`, schedules run via the persisted SQLite poller; real Sprite Automation registration is implemented and tested only against an HTTP stub here.
 - **Auth hardening.** No login rate-limiting/lockout yet (put behind proxy limits in production); single-user dashboard role model, no team admin (out of scope).
 - **Out of scope by design:** multi-agent collaboration, native mobile apps, voice, visual workflow builder, plugin marketplace, enterprise team administration, billing/subscriptions, custom vector DB, autonomous browser control, unbounded agent loops.
-- **No committed secrets.** `.env.example` contains blanks; local `.env`/data are gitignored. `ORBIT_COOKIE_SECURE` defaults to false for local HTTP demos.
+- **No committed secrets.** `.env.example` contains blanks; local `.env`/data are gitignored. `ORBIT_COOKIE_SECURE` defaults to false for local HTTP demos and is set to `true` in `fly.toml` for the live HTTPS app.
 
 ## Competition build attribution
 
@@ -299,7 +312,8 @@ Summary (full details in [docs/security.md](docs/security.md)):
   - <https://docs.fly.io/sprites/sprites-2/connectors>
   - <https://docs.fly.io/sprites/sprites-2/automations>
   - <https://docs.fly.io/sprites/concepts/connectors>
-- Submission requirements still to complete with team accounts: deploy and verify on a real Fly.io Sprite, connect a real Sprites Connector and generate real proof evidence, publish the repository and demo link, share a post tagging **@flydotio**, and submit before midnight PST on January 1, 2027.
+- Completed on 2026-12-22: Fly.io account created (personal org) and first app deployed live at <https://orbit-personal-agent.fly.dev> (Fly Machine in `fra`, volume `orbit` at `/data/orbit`).
+- Submission requirements still to complete: deploy and verify on a real Fly.io Sprite, connect a real Sprites Connector and generate real proof evidence, publish the repository and demo link, share a post tagging **@flydotio**, and submit before midnight PST on January 1, 2027.
 - The implementation in this workspace was developed on the environment clock date 2026-12-22 (before the official build window opens); confirm current rules/CLI syntax again at submission time.
 
 ## License

@@ -1,6 +1,6 @@
 # Verification Log
 
-Environment: plain Linux VM (no Fly.io account, no Sprites runtime, `sprite.internal` not resolvable), Python 3.12.3, Node.js 22.23.5, SQLite (WAL), Chromium via Playwright. Date on environment clock: 2026-12-22.
+Environment: plain Linux VM (no Sprites runtime, `sprite.internal` not resolvable), Python 3.12.3, Node.js 22.23.5, SQLite (WAL), Chromium via Playwright. Date on environment clock: 2026-12-22. A Fly.io account was created during the session and the first Orbit app was deployed to Fly.io Machines (`orbit-personal-agent.fly.dev`, region `fra`).
 
 ## Automated test run — `./scripts/test.sh`
 
@@ -48,11 +48,23 @@ Final run exit code: **0** (`/tmp/orbit-final-test.log`).
 - Demo video: `docs/demo/orbit-demo.mp4` — 87.24s, H.264, 1440×900, 1.3 MB. Recorded from the real local runtime: sign in → submit objective → live timeline → report viewer → Deliverables → Memory → Integrations (truthful unavailable banner) → reopen in a new session.
 - Screenshots in `docs/screenshots/`: login, overview, tasks, task-detail, report-preview, memory, deliverables, projects, integrations, settings, mobile-overview, mobile-task.
 
+## Fly.io live deployment verification (first app on Machines)
+
+- Signup/login: `fly auth login --code ...` → `fly auth whoami` = `johnvictor88007773@gmail.com`; org `Johnn` (`personal`).
+- Launch: `fly launch --no-deploy --org personal --region fra --no-db --no-redis --no-object-storage --yes --name orbit-personal-agent --dockerfile Dockerfile --internal-port 3010 --auto-stop stop` → app created, `fly.toml` written and valid.
+- Volume + secrets: `fly volumes create orbit --region fra --size 1 --yes`; `fly secrets set --stage ORBIT_SESSION_SECRET=... ORBIT_INTERNAL_TOKEN=...` (generated, not committed).
+- Deploy: `fly deploy -a orbit-personal-agent` → **exit 0**, image size **127 MB**, machine `9080e60eead578` created in `fra`.
+- `fly status`: app `orbit-personal-agent`, hostname `orbit-personal-agent.fly.dev`, machine started; `fly checks list`: `servicecheck-00-http-3010` **passing** (`{"status":"ok","version":"1.0.0",...}`).
+- Public checks: `GET https://orbit-personal-agent.fly.dev/api/health` → **200**; `/login` → **200** and headless Chromium rendered “Welcome back”.
+- Live workflow smoke test: registered account, created project + memory + task, task completed with 3 steps, generated and downloaded a 1,267-byte Markdown artifact.
+- Persistence: restarted machine (`fly machines restart 9080e60eead578 -a orbit-personal-agent`), health check passed again; login succeeded and task, artifact download, and episodic memory all persisted on the mounted volume `/data/orbit`.
+
 ## Competition release gates (truthful status)
 
 | Gate | Status |
 |---|---|
-| Agent runs on a real Fly.io Sprite | ❌ **Not done in this environment** — no Fly.io account/Sprite. Deployment script prepared (`scripts/deploy.sh`), not executed. |
+| Fly.io account + first app deployed on Machines | ✅ Live at <https://orbit-personal-agent.fly.dev> (regular Fly Machine, not a Sprite) |
+| Agent runs on a real Fly.io Sprite | ❌ **Not done yet** — Fly.io account exists now, but no Sprite was created/run. Deployment script prepared (`scripts/deploy.sh`), not executed on a Sprite. |
 | At least one real Sprites Connector is used | ⚠️ Adapter implemented + tested against local HTTP double; ❌ real connected request not executed here. |
 | Connector proof documented | ⚠️ `docs/connector-proof.md` documents honest non-executed status, local adapter verification and exact in-Sprite proof procedure (`scripts/connector_proof.py`). Real proof still to run. |
 | Multi-step task execution works | ✅ Backend + E2E + video (6–7 steps). |
@@ -68,4 +80,4 @@ Final run exit code: **0** (`/tmp/orbit-final-test.log`).
 
 ## Known verification gap
 
-The primary outstanding requirement is executing on a real Fly.io Sprite with a connected Sprites Connector, generating real `docs/connector-proof.md` evidence via `scripts/connector_proof.py`, and completing the official submission steps. Nothing in this repository fakes that proof.
+The primary outstanding requirement is executing on a real Fly.io Sprite with a connected Sprites Connector, generating real `docs/connector-proof.md` evidence via `scripts/connector_proof.py`, and completing the official submission steps. The live Fly.io Machine app demonstrates the deployed stack and durable volume persistence; it does not substitute for the Sprite/Connector competition requirement. Nothing in this repository fakes that proof.

@@ -1,0 +1,17 @@
+.git
+.gitignore
+.venv
+.pytest_cache
+.orbit-data
+data
+**/__pycache__
+*.pyc
+*.tsbuildinfo
+.env
+apps/dashboard/node_modules
+apps/dashboard/.next
+tests/e2e/node_modules
+tests/e2e/test-results
+docs/demo
+docs/screenshots
+tmp

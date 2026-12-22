@@ -1,0 +1,40 @@
+# fly.toml app configuration file generated for orbit-personal-agent on 2026-12-22T11:05:59+01:00
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'orbit-personal-agent'
+primary_region = 'fra'
+
+[build]
+  dockerfile = 'Dockerfile'
+
+[[mounts]]
+  source = 'orbit'
+  destination = '/data/orbit'
+
+[http_service]
+  internal_port = 3010
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+[env]
+  ORBIT_APP_ENV = 'production'
+  ORBIT_COOKIE_SECURE = 'true'
+  ORBIT_DATA_DIR = '/data/orbit'
+  ORBIT_PLANNER_MODE = 'heuristic'
+
+[[http_service.checks]]
+  grace_period = '25s'
+  interval = '30s'
+  method = 'GET'
+  path = '/api/health'
+  timeout = '5s'
+
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1
