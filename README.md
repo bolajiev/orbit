@@ -80,7 +80,7 @@ The Sprite deployment script was executed end-to-end on the Sprites 2 base image
 
 ## Demo video
 
-▶ **[docs/demo/orbit-sprite-demo.mp4](docs/demo/orbit-sprite-demo.mp4)** — 2-minute live-Sprite demo with on-screen captions (no audio):
+▶ **[docs/demo/orbit-sprite-demo-voice/orbit-sprite-demo-voice.mp4](docs/demo/orbit-sprite-demo-voice/orbit-sprite-demo-voice.mp4)** — 2-minute live-Sprite demo with **on-device voiceover and original background music** (burned-in captions; 1440×900, 25 fps, H.264 + AAC):
 
 1. Landing page → sign in to the live Sprite workspace at `orbit-agent-cafba.sprites.app`.
 2. Overview of the persistent runtime, projects, deliverables and schedules.
@@ -89,6 +89,9 @@ The Sprite deployment script was executed end-to-end on the Sprites 2 base image
 5. Submit a new research objective live → five real steps complete (memory search, project context, Wikipedia search/fetch, sourced report generation).
 6. Open the generated report with citations, inspect Deliverables, and see the registered Sprite Automation (`0 9 * * *` UTC).
 
+Narration is generated locally with **Kokoro-82M** (`af_heart`); the music bed is an original locally synthesized electronic score looped and mixed beneath the voice. No cloud TTS or third-party music was used. The HyperFrames project, narration timings and rebuild instructions are in [docs/demo/orbit-sprite-demo-voice/](docs/demo/orbit-sprite-demo-voice/).
+
+▶ **[docs/demo/orbit-sprite-demo.mp4](docs/demo/orbit-sprite-demo.mp4)** — earlier silent captioned version of the same live-Sprite recording (no audio).  
 ▶ **[docs/demo/orbit-demo.mp4](docs/demo/orbit-demo.mp4)** — earlier 82-second silent capture of the local VM runtime (no connector gateway, so it truthfully shows *gateway unavailable*). The full scene-by-scene narration script is in [docs/demo-script.md](docs/demo-script.md).
 
 ## Product overview
@@ -322,8 +325,8 @@ Summary (full details in [docs/security.md](docs/security.md)):
 
 - **GitHub/Box OAuth connectors not connected live.** The live connector proof uses the custom API connector `fly-machines` (real authenticated request through the Sprites gateway). GitHub and Box adapters are implemented and tested against the local gateway double, but connecting them live requires interactive OAuth consent in the Fly.io dashboard; they currently show as *Setup required* on the Integrations page.
 - **Sprite Automation cron tick not awaited.** The scheduled automation is registered for `2026-12-23T09:00:00Z` and was verified live with the platform's *run now* action (same exec command path, exit 0, task completed); the next natural 09:00 UTC tick was ~10 hours away at verification time.
-- **Social post and submission still to do.** The repository is public at <https://github.com/bolajiev/orbit>, the live Sprite demo is at <https://orbit-agent-cafba.sprites.app> (`demo@orbit.local` / `orbit-demo-2026`), and the live-Sprite video is in `docs/demo/orbit-sprite-demo.mp4`. Post the demo tagging **@flydotio** and submit via <https://fly.io/hackmas/#hackmas-submit> once the form opens on Dec 26 (deadline is midnight PST Jan 1, 2027 = 08:00 WAT Jan 2).
-- **Demo videos are silent.** `docs/demo/orbit-sprite-demo.mp4` is a 2-minute captioned walkthrough of the live Sprite (on-screen captions, no narration/audio); `docs/demo/orbit-demo.mp4` is an earlier local-runtime capture with no gateway. Connector approval is covered by automated tests with a labeled local gateway double; the live video shows a read-only real connector request.
+- **Social post and submission still to do.** The repository is public at <https://github.com/bolajiev/orbit>, the live Sprite demo is at <https://orbit-agent-cafba.sprites.app> (`demo@orbit.local` / `orbit-demo-2026`), and the voiced live-Sprite video is in `docs/demo/orbit-sprite-demo-voice/orbit-sprite-demo-voice.mp4`. Post the demo tagging **@flydotio** and submit via <https://fly.io/hackmas/#hackmas-submit> once the form opens on Dec 26 (deadline is midnight PST Jan 1, 2027 = 08:00 WAT Jan 2).
+- **Demo audio is synthetic.** The voiced live-Sprite demo uses on-device Kokoro-82M narration and an original locally synthesized electronic music bed, mixed in HyperFrames. Earlier silent versions (`docs/demo/orbit-sprite-demo.mp4`, `docs/demo/orbit-demo.mp4`) remain in the repo. Connector approval is covered by automated tests with a labeled local gateway double; the live video shows a read-only real connector request.
 - **Research source.** The built-in research provider uses the public Wikipedia API and bounded direct URL fetching; other search providers/connectors are not configured. Pricing is often absent from retrieval sources and is explicitly labeled unverified rather than estimated. Malformed/blocked external sites may fail to fetch and are reported as limitations.
 - **Model integration.** A provider-neutral OpenAI-compatible client, structured output, tool-call parsing, streaming, retries, usage/cost recording and LLM planner with one bounded correction are implemented and tested against a stub provider. The default demo runs the deterministic heuristic planner (`ORBIT_PLANNER_MODE=heuristic`) and does not require a paid model key.
 - **Scheduling.** On the live Sprite, `ORBIT_SPRITES_TOKEN` (scoped Sprites token) and `ORBIT_SPRITE_NAME=orbit-agent` are configured; schedules register real Sprite Automations. The SQLite poller remains as a safety net. On deployments without those variables, only the SQLite poller runs.
@@ -340,7 +343,7 @@ Summary (full details in [docs/security.md](docs/security.md)):
   - <https://docs.fly.io/sprites/sprites-2/connectors>
   - <https://docs.fly.io/sprites/sprites-2/automations>
   - <https://docs.fly.io/sprites/concepts/connectors>
-- Completed on 2026-12-22/23: Fly.io account created; Orbit deployed live on a Fly Machine (`orbit-personal-agent.fly.dev`), then on a real Fly.io Sprite (`orbit-agent-cafba.sprites.app`) with durable `/data/orbit`, a real Sprites Connector (`fly-machines`) authenticated gateway request (`docs/connector-proof.md`), and a real Sprite Automation registered and executed. Repository published at <https://github.com/bolajiev/orbit>; live-Sprite demo video at `docs/demo/orbit-sprite-demo.mp4`.
+- Completed on 2026-12-22/23: Fly.io account created; Orbit deployed live on a Fly Machine (`orbit-personal-agent.fly.dev`), then on a real Fly.io Sprite (`orbit-agent-cafba.sprites.app`) with durable `/data/orbit`, a real Sprites Connector (`fly-machines`) authenticated gateway request (`docs/connector-proof.md`), and a real Sprite Automation registered and executed. Repository published at <https://github.com/bolajiev/orbit>; voiced live-Sprite demo video at `docs/demo/orbit-sprite-demo-voice/orbit-sprite-demo-voice.mp4`.
 - Submission requirements still to complete: share a post tagging **@flydotio** and submit the code + demo link via <https://fly.io/hackmas/#hackmas-submit> once the form opens on Dec 26, before midnight PST on January 1, 2027.
 - The implementation in this workspace was developed on the environment clock date 2026-12-22 (before the official build window opens); confirm current rules/CLI syntax again at submission time.
 

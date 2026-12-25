@@ -30,5 +30,6 @@ tests/e2e/playwright-report/
 /tmp/
 *.log
 docs/demo/raw/
+.hyperframes/
 
 *.tsbuildinfo

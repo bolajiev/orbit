@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-12-25T12:56:56.532Z",
+  "enabled": false,
+  "provider": "local-synth-reuse",
+  "mode": "reuse-loop",
+  "path": "assets/bgm/track.wav",
+  "log": null,
+  "pid": null,
+  "target_duration_s": 120.16,
+  "seed_duration_s": null,
+  "loop_count": 3,
+  "timeout_ms": 5000,
+  "status": "ready",
+  "ready": true,
+  "waited_ms": 0,
+  "size_bytes": 23070764,
+  "message": "BGM already in place at assets/bgm/track.wav (local-synth-reuse reuse-loop); nothing to wait for."
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1440, height=900" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1440px;
+        height: 900px;
+        overflow: hidden;
+        background: #0f0f0e;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="120.16"
+      data-width="1440"
+      data-height="900"
+      data-fps="25"
+    >
+      <video
+        id="a-roll"
+        class="clip"
+        src="orbit-sprite-demo.mp4"
+        playsinline
+        data-start="0"
+        data-duration="120.16"
+        data-media-start="3.2"
+        data-track-index="0"
+        style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"
+        muted
+      ></video>
+
+      <!-- On-device Kokoro narration, timed to the recorded scenes -->
+      <audio id="vo-v01" class="clip" src="assets/voice/v01.wav" data-start="0.45" data-duration="6.784" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v02" class="clip" src="assets/voice/v02.wav" data-start="10.5" data-duration="5.397" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v03" class="clip" src="assets/voice/v03.wav" data-start="17.6" data-duration="6.613" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v04" class="clip" src="assets/voice/v04.wav" data-start="25.1" data-duration="5.824" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v05" class="clip" src="assets/voice/v05.wav" data-start="31.45" data-duration="7.019" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v06" class="clip" src="assets/voice/v06.wav" data-start="38.65" data-duration="6.613" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v07" class="clip" src="assets/voice/v07.wav" data-start="47.8" data-duration="5.888" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v08" class="clip" src="assets/voice/v08.wav" data-start="53.87" data-duration="6.955" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v09a" class="clip" src="assets/voice/v09a.wav" data-start="61.01" data-duration="3.648" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v09b" class="clip" src="assets/voice/v09b.wav" data-start="65.8" data-duration="3.52" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v10" class="clip" src="assets/voice/v10.wav" data-start="70.6" data-duration="5.675" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v11" class="clip" src="assets/voice/v11.wav" data-start="78.8" data-duration="5.547" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v12a" class="clip" src="assets/voice/v12a.wav" data-start="84.53" data-duration="6.528" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v12b" class="clip" src="assets/voice/v12b.wav" data-start="91.8" data-duration="3.179" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v13" class="clip" src="assets/voice/v13.wav" data-start="99.0" data-duration="5.717" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v14" class="clip" src="assets/voice/v14.wav" data-start="106.5" data-duration="4.651" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v15" class="clip" src="assets/voice/v15.wav" data-start="112.1" data-duration="4.053" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+      <audio id="vo-v16" class="clip" src="assets/voice/v16.wav" data-start="117.1" data-duration="2.027" data-track-index="10" data-volume="1" data-fade-in="0.02" data-fade-out="0.06"></audio>
+
+      <!-- Generated instrumental bed under the narration -->
+      <audio id="bgm" class="clip" src="assets/bgm/track.wav" data-start="0" data-duration="120.16" data-track-index="11" data-volume="0.13" data-fade-in="1.2" data-fade-out="2.5"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

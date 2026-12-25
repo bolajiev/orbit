@@ -48,6 +48,7 @@ Final run exit code: **0** (`/tmp/orbit-sprite-final-test.log`): 48 backend test
 - Source titles in the recorded run: Neura Robotics, Universal Robots, Mantis Robotics, X Square Robot, PickNik Robotics. Funding/acquisition sentences were not reported as prices; pricing absent from those sources was labeled unverified.
 - Local demo video: `docs/demo/orbit-demo.mp4` — 81.72s, H.264, 1440×900, 1.7 MB. Recorded from the real local runtime: landing page → sign in → submit objective → live timeline → report viewer → Deliverables → Memory → Integrations (truthful unavailable banner) → reopen in a new session.
 - Live-Sprite demo video: `docs/demo/orbit-sprite-demo.mp4` — 123.36s, H.264, 1440×900, on-screen captions (no audio). Recorded 2026-12-23 UTC against the live Sprite and seeded `demo@orbit.local` account (`scripts/seed_demo.py` + API): real connector test HTTP 200, completed connector task `tsk_1986a865e17c4c92` (`memory.search → project.get → connector.read`), live research task `tsk_351f9dc6506a4392` (5 steps, 5 sources, 10,537-byte report), Deliverables, and registered Sprite Automation `orbit-sch_093668d529824003`.
+- Voiced live-Sprite demo video: `docs/demo/orbit-sprite-demo-voice/orbit-sprite-demo-voice.mp4` — 120.17s, 7.8 MB, H.264 + AAC 48 kHz stereo, 1440×900, 25 fps, −16.3 LUFS / −1.5 dBTP. HyperFrames project trims the 3.2 s blank page-load prefix, adds 18 on-device Kokoro-82M narration lines (`af_heart`) and an original locally synthesized electronic music bed; `hyperframes check` returned 0 errors / 0 warnings across lint, runtime, layout, motion, contrast, craft and audio.
 - Screenshots in `docs/screenshots/`: login, overview, tasks, task-detail, report-preview, memory, deliverables, projects, integrations, settings, mobile-overview, mobile-task.
 
 ## Fly.io live deployment verification (first app on Machines)
@@ -89,8 +90,8 @@ Final run exit code: **0** (`/tmp/orbit-sprite-final-test.log`): 48 backend test
 | Approval flow works | ✅ Backend + Playwright UI tests with local gateway double (approve/reject/supersede); real live connector proof used read-only custom API (no real external write executed live). |
 | Artifact can be opened or downloaded | ✅ Authenticated download + Markdown viewer + Playwright + screenshots. |
 | No secrets are committed or exposed | ✅ No real secrets; `.env`/data/secret files gitignored; test fixtures contain obvious dummy strings only. |
-| Demo is repeatable | ✅ `scripts/dev.sh`, `scripts/seed_demo.py`, `tests/e2e/make-demo-media.mjs`, `tests/e2e/make-sprite-demo.mjs`, `docs/demo-script.md`, `docs/demo/orbit-demo.mp4`, `docs/demo/orbit-sprite-demo.mp4`. |
-| Published repository, live demo, video | ✅ Public repo <https://github.com/bolajiev/orbit>; live Sprite <https://orbit-agent-cafba.sprites.app> with demo account; `docs/demo/orbit-sprite-demo.mp4`. |
+| Demo is repeatable | ✅ `scripts/dev.sh`, `scripts/seed_demo.py`, `tests/e2e/make-demo-media.mjs`, `tests/e2e/make-sprite-demo.mjs`, `docs/demo-script.md`, `docs/demo/orbit-demo.mp4`, `docs/demo/orbit-sprite-demo.mp4`, `docs/demo/orbit-sprite-demo-voice/` (HyperFrames project with narration + music). |
+| Published repository, live demo, video | ✅ Public repo <https://github.com/bolajiev/orbit>; live Sprite <https://orbit-agent-cafba.sprites.app> with demo account; voiced video `docs/demo/orbit-sprite-demo-voice/orbit-sprite-demo-voice.mp4`. |
 | Social post tagging @flydotio + official submission | ⚠️ Pending — reuse the repo/live demo/video, share a post and submit via <https://fly.io/hackmas/#hackmas-submit> when the form opens Dec 26. |
 
 ## Remaining work
