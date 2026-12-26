@@ -47,6 +47,51 @@ FUNDING_RE = re.compile(
 )
 STRIP_TAGS = ("script", "style", "noscript", "nav", "header", "footer", "aside", "form", "svg", "iframe")
 
+GENERIC_RESEARCH_TERMS = {
+    "company", "companies", "competitor", "competitors", "product", "products",
+    "pricing", "price", "prices", "market", "markets", "portfolio", "research",
+    "report", "reports", "source", "sources", "publicly", "available", "compare",
+    "comparison", "industry", "landscape", "review", "overview", "analysis",
+    "options", "items", "service", "services", "business", "businesses",
+}
+
+
+def _query_relevance_patterns(query: str) -> list[tuple[re.Pattern[str], re.Pattern[str]]]:
+    """Return (case-insensitive, lowercase-only) patterns for query subject terms."""
+    terms: list[str] = []
+    for word in re.findall(r"[a-zA-Z0-9]{3,}", (query or "").lower()):
+        if word in GENERIC_RESEARCH_TERMS or word.isdigit() or word in terms:
+            continue
+        terms.append(word)
+        if len(terms) >= 5:
+            break
+    patterns: list[tuple[re.Pattern[str], re.Pattern[str]]] = []
+    for term in terms:
+        variants = {term}
+        if term.endswith("ics") and len(term) > 4:
+            variants.add(term[:-3])
+        if term.endswith("s") and len(term) > 3:
+            variants.add(term[:-1])
+        body = "|".join(re.escape(v) for v in sorted(variants, key=len, reverse=True))
+        # The case-sensitive pattern prefers descriptive prose ("a robotics company")
+        # over brand names that merely contain the word ("U.S. Robotics").
+        patterns.append(
+            (re.compile(rf"\b(?:{body})", re.IGNORECASE), re.compile(rf"\b(?:{body})"))
+        )
+    return patterns
+
+
+def _hit_is_relevant(
+    hit: dict[str, Any],
+    patterns: list[tuple[re.Pattern[str], re.Pattern[str]]],
+    *,
+    lowercase_only: bool = False,
+) -> bool:
+    if not patterns:
+        return True
+    haystack = f"{hit.get('title') or ''} {hit.get('snippet') or ''}"
+    return any((pair[1] if lowercase_only else pair[0]).search(haystack) for pair in patterns)
+
 
 def _strip_html(text: str) -> str:
     return html.unescape(re.sub(r"<[^>]+>", "", text or "")).strip()
@@ -131,12 +176,15 @@ class ResearchService:
         if len(query) < 2:
             raise ToolError(ErrorCode.TOOL_ARGUMENT_INVALID, "Research query is too short.")
         limit = max(1, min(int(max_results or self.settings.research_max_sources), 8))
+        # Fetch extra candidates when topical filtering is active so the final
+        # list still has up to `limit` relevant sources.
+        candidate_limit = min(max(limit * 2, limit + 4), 10)
         retrieved_at = utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
         params = {
             "action": "query",
             "list": "search",
             "srsearch": query,
-            "srlimit": limit,
+            "srlimit": candidate_limit,
             "format": "json",
             "utf8": 1,
             "srprop": "snippet|timestamp",
@@ -173,8 +221,17 @@ class ResearchService:
                 "The research search provider returned an unexpected response.",
                 retryable=True,
             ) from exc
+        relevance_patterns = _query_relevance_patterns(query)
+        candidates = [hit for hit in hits if isinstance(hit, dict)]
+        lowercase_hits = [
+            hit for hit in candidates if _hit_is_relevant(hit, relevance_patterns, lowercase_only=True)
+        ]
+        relevant_hits = lowercase_hits or [
+            hit for hit in candidates if _hit_is_relevant(hit, relevance_patterns)
+        ]
+        ranked_hits = relevant_hits if relevant_hits else candidates
         sources: list[dict[str, Any]] = []
-        for idx, hit in enumerate(hits[:limit], start=1):
+        for idx, hit in enumerate(ranked_hits[:limit], start=1):
             title = str(hit.get("title") or "").strip()
             if not title:
                 continue

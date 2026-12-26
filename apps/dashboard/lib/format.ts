@@ -5,11 +5,16 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+const CLOCK_SKEW_GRACE_MS = 120_000;
+
 export function relativeTime(iso?: string | null): string {
   if (!iso) return "—";
   const date = new Date(iso);
   const diff = Date.now() - date.getTime();
   if (Number.isNaN(diff)) return iso;
+  // The Sprite clock can run tens of seconds ahead of the browser clock. Clamp
+  // small future deltas so newly created items read "just now", not "from now".
+  if (diff < 0 && Math.abs(diff) <= CLOCK_SKEW_GRACE_MS) return "just now";
   const abs = Math.abs(diff);
   const suffix = diff >= 0 ? "ago" : "from now";
   if (abs < 10_000) return "just now";

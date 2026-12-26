@@ -1,6 +1,6 @@
 # Verification Log
 
-Environment: plain Linux VM (no Sprites runtime, `sprite.internal` not resolvable), Python 3.12.3, Node.js 22.23.5, SQLite (WAL), Chromium via Playwright. Date on environment clock: 2026-12-22. A Fly.io account was created during the session and the first Orbit app was deployed to Fly.io Machines (`orbit-personal-agent.fly.dev`, region `fra`).
+Environment: plain Linux VM (no Sprites runtime, `sprite.internal` not resolvable), Python 3.12.3, Node.js 22.23.5, SQLite (WAL), Chromium via Playwright. Initial deployment date: 2026-12-22. A Fly.io account was created during the session; Orbit is deployed on a Fly.io Sprite (`orbit-agent-cafba.sprites.app`) and a Fly.io Machine (`orbit-personal-agent.fly.dev`, region `fra`). Latest review-fix verification: 2026-12-26.
 
 ## Automated test run — `./scripts/test.sh`
 
@@ -10,27 +10,39 @@ Command:
 ./scripts/test.sh
 ```
 
-Result (captured in `/tmp/orbit-final-test.log`, summarized here):
+Result after post-review fixes (captured in `/tmp/orbit-fixes-test.log`, summarized here):
 
 | Stage | Result |
 |---|---|
-| Backend unit + integration (`pytest tests/unit tests/integration -q`) | **48 passed** in 74.66s |
+| Backend unit + integration (`pytest tests/unit tests/integration -q`) | **54 passed** in 67.19s |
 | Dashboard `tsc --noEmit` | **passed** (0 errors) |
 | Dashboard production build (`next build`) | **passed** (Next.js 16.5.3, 13 routes) |
-| Playwright E2E (`npx playwright test`, 11 tests, real API + Next + local gateway test double) | **11 passed** (3.4m) |
+| Playwright E2E (`npx playwright test`, 11 tests, real API + Next + local gateway test double) | **11 passed** (2.8m) |
 
 The E2E run starts a fresh SQLite data directory in `/tmp`, a local HTTP gateway double on `127.0.0.1:8099` **for connector-adapter UI tests only**, FastAPI on `127.0.0.1:8010`, and the production Next.js build on `127.0.0.1:3010`. It cleans up all processes on exit.
 
-### Backend tests (47)
+### Backend tests (54)
 
-- **Unit (28):** task/step state transitions and invalid-transition enforcement; atomic claim/cancel; planner schema/tool/arg/dependency/risk normalization; policy destructive/unknown/argument/approval-binding/budget checks; heuristic plans for research/reminder/memory/GitHub/Box/fallback connector; memory retrieval scoping/ranking/FTS/secret rejection; research claim/pricing extraction and transient vs 404 fetch behavior; model client structured output fallback, retries, timeout, invalid JSON, tool-call parsing, budget guard, streaming, cost/token usage; connector discovery parsing/redaction/unavailable truthfulness; connector client path safety; scheduler cron/timezone/once validation, SQLite trigger/dedupe/poller, Sprite Automation adapter PUT/PATCH/DELETE and error redaction.
-- **Integration (20):** auth/cookies/CSRF/logout/error shapes; ownership isolation across users; complete objective with ≥3 steps, artifact, events, SSE + Last-Event-ID replay, activity, agent status, episodic memory, memory persistence and login after full app restart; browser-closure independence; cancellation stops future steps and marks in-flight cancelled; safe read recovery retries without repeating completed steps; ambiguous in-flight external write recovery pauses for review, approves once, rejects without write; GitHub read through gateway URL with no auth headers and event capture; external GitHub issue approval binding, argument-change supersede, approve/reject; Box upload multipart approval and verified file ID; integration status/test read-only calls and last-check recording; LLM planner success/correction/fail-closed; transient retry then success; bounded retry exhaustion; non-retryable error no retry; schedule CRUD/validation/local scheduler fires once; internal trigger auth/dedupe/disabled; LLM usage/cost recording; custom API connector discovery normalization, read-only test endpoint and `connector.read` task with safe response summarization.
+- **Unit (31):** task/step state transitions and invalid-transition enforcement; atomic claim/cancel; planner schema/tool/arg/dependency/risk normalization; policy destructive/unknown/argument/approval-binding/budget checks; heuristic plans for research/reminder/memory/GitHub/Box/fallback connector; memory retrieval scoping/ranking/FTS/secret rejection; research claim/pricing extraction and transient vs 404 fetch behavior; model client structured output fallback, retries, timeout, invalid JSON, tool-call parsing, budget guard, streaming, cost/token usage; connector discovery parsing/redaction/unavailable truthfulness; connector client path safety; scheduler cron/timezone/once validation, SQLite trigger/dedupe/poller, Sprite Automation adapter PUT/PATCH/DELETE and error redaction.
+- **Integration (23):** auth/cookies/CSRF/logout/error shapes; ownership isolation across users; complete objective with ≥3 steps, artifact, events, SSE + Last-Event-ID replay, activity, agent status, episodic memory, memory persistence and login after full app restart; browser-closure independence; cancellation stops future steps and marks in-flight cancelled; safe read recovery retries without repeating completed steps; ambiguous in-flight external write recovery pauses for review, approves once, rejects without write; GitHub read through gateway URL with no auth headers and event capture; external GitHub issue approval binding, argument-change supersede, approve/reject; Box upload multipart approval and verified file ID; integration status/test read-only calls and last-check recording; LLM planner success/correction/fail-closed; transient retry then success; bounded retry exhaustion; non-retryable error no retry; schedule CRUD/validation/local scheduler fires once; internal trigger auth/dedupe/disabled; LLM usage/cost recording; custom API connector discovery normalization, read-only test endpoint and `connector.read` task with safe response summarization; 72-UTF-8-byte password rejection at registration with 72-byte boundary acceptance; blank/whitespace project name rejection on create and patch with trimming; research relevance filtering/requested-count enforcement and acronym-preserving report titles.
+
+### Post-review fixes verified (2026-12-26)
+
+All findings from the end-to-end review were fixed with regression coverage and deployed live:
+
+- **Registration >72 UTF-8 byte passwords:** `RegisterRequest` and `LoginRequest` now reject passwords over bcrypt's 72-byte limit with HTTP 422 `VALIDATION_ERROR`; defensive guard added in `hash_password`. Live Sprite repro `é × 72` returned 422 (was 500); 72-byte ASCII and 36×`é` registrations return 201.
+- **Blank project names:** `ProjectCreate`/`ProjectUpdate` strip and require non-blank names (and reject explicit `null`); route also trims descriptions. Live Sprite `POST /api/projects {"name":" "}` and `PATCH {"name":"   "}` both returned 422; `"  UI QA Alpha  "` stored as `"UI QA Alpha"`.
+- **Clock-skew timestamps:** `relativeTime` clamps small future deltas (≤120s) to `just now`, verified with Node checks (`+37s` → `just now`, `+90s` → `just now`, `+180s` → `2m from now`).
+- **Landing/login deployment copy:** source now says Fly.io Sprite, `/ fra · fly.io sprite`, `orbit-agent-cafba.sprites.app`, and “Continues on the Fly.io Sprite…”. Verified in live Sprite HTML (`/` and `/login`).
+- **Research count/relevance/title casing:** heuristic planner now reads requested item counts (e.g. “three robotics companies” → search `max_results=3`, fetch `max_pages=3`); research search requests extra Wikipedia candidates, prefers descriptive lowercase topic matches over brand names containing the term, and the report generator caps sources to the requested count; report titles preserve/canonicalize acronyms (`UI`, `QA`, `MVP`, `API`). Live demo task `tsk_9896a7501dbd4ab6` produced 3 relevant sources (`Neura Robotics`, `Universal Robots`, `Mantis Robotics`), 9,133 bytes, no `SharkNinja`/`X Square Robot`/`USRobotics`; live status report title `# Project Status UI QA Report`.
+
+Final local verification after fixes: **54 backend tests passed** (31 unit + 23 integration), dashboard typecheck + production build passed, **11 Playwright E2E passed**.
 
 ### Browser E2E tests (11)
 
 1. `approval.spec.ts` — connected gateway providers, test connection via gateway, truthful OpenRouter “Setup required” state.
 2. `approval.spec.ts` — external GitHub write pauses for approval; approve executes exactly once; reject sends no write and fails `APPROVAL_REJECTED`.
-3. `auth.spec.ts` — landing page (“Close it. It keeps running.”) explains the product, has no horizontal overflow, and routes into registration with the redesigned auth screen.
+3. `auth.spec.ts` — landing page (“Close it. It keeps running.”) explains the product, shows the live Fly.io Sprite deployment copy, has no horizontal overflow, and routes into registration with the redesigned auth screen.
 4. `auth.spec.ts` — unauthenticated visitors redirect to login.
 5. `auth.spec.ts` — register through UI, reload session, sign out, wrong password error, sign in again.
 6. `auth.spec.ts` — all 7 primary navigation screens render for a new workspace.

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { OrbitLogo } from "@/components/layout/Logo";
 
 const STATUS_ROWS = [
-  ["Runtime", "Continues on the Fly.io Machine after the browser closes."],
+  ["Runtime", "Continues on the Fly.io Sprite after the browser closes."],
   ["Approval", "External writes wait for your approval on the exact action."],
   ["Memory", "Approved facts and task outcomes carry across sessions."],
 ];

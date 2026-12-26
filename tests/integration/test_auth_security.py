@@ -119,3 +119,64 @@ def test_ownership_isolation_and_no_internal_leakage(tmp_path):
         assert settings.session_secret not in text
         assert "data_dir" not in text and "database_path" not in text
         assert "connector_gateway" in st.json() and "scheduler" in st.json()
+
+
+def test_register_rejects_password_over_72_utf8_bytes_and_accepts_72_byte_boundary(tmp_path):
+    settings = make_settings(tmp_path)
+    with run_app(settings) as (client, app):
+        # 72 characters but 144 UTF-8 bytes — bcrypt's 72-byte limit must not become a 500.
+        r = client.post(
+            "/api/auth/register",
+            json={"email": "multibyte@example.com", "password": "é" * 72},
+        )
+        assert r.status_code == 422, r.text
+        body = r.json()
+        assert body["code"] == "VALIDATION_ERROR"
+        assert "72" in json.dumps(body) and "traceback" not in json.dumps(body).lower()
+
+        # Exactly 72 bytes works (ASCII and multibyte).
+        r = client.post(
+            "/api/auth/register",
+            json={"email": "ascii72@example.com", "password": "a" * 72},
+        )
+        assert r.status_code == 201, r.text
+        r = client.post(
+            "/api/auth/register",
+            json={"email": "mb36@example.com", "password": "é" * 36},
+        )
+        assert r.status_code == 201, r.text
+
+
+def test_project_name_validation_rejects_blank_and_trims_whitespace(tmp_path):
+    settings = make_settings(tmp_path)
+    with run_app(settings) as (client, app):
+        auth = register_user(client, email="project-validation@example.com")
+        for blank in (" ", "   ", "", "\t\n"):
+            r = client.post("/api/projects", json={"name": blank}, headers=auth["headers"])
+            assert r.status_code == 422, (repr(blank), r.status_code, r.text)
+
+        r = client.post(
+            "/api/projects",
+            json={"name": "  QA Alpha  ", "description": "  status  "},
+            headers=auth["headers"],
+        )
+        assert r.status_code == 201, r.text
+        project = r.json()["project"]
+        assert project["name"] == "QA Alpha"
+        assert project["description"] == "status"
+
+        for invalid in ({"name": " "}, {"name": ""}, {"name": None}):
+            r = client.patch(
+                f"/api/projects/{project['id']}",
+                json=invalid,
+                headers=auth["headers"],
+            )
+            assert r.status_code == 422, (invalid, r.status_code, r.text)
+
+        r = client.patch(
+            f"/api/projects/{project['id']}",
+            json={"name": "  QA Beta  "},
+            headers=auth["headers"],
+        )
+        assert r.status_code == 200, r.text
+        assert r.json()["project"]["name"] == "QA Beta"

@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from agent.core.intent import derive_title, requested_item_count
 from agent.core.planner import Planner
 from agent.core.policy import PolicyEngine
 from agent.database.db import Database
@@ -293,4 +294,33 @@ def test_heuristic_planner_reminder_and_memory_only(tmp_path):
             snapshot,
         )
     assert exc.value.code == ErrorCode.VALIDATION_ERROR
+    db.close()
+
+
+def test_titles_preserve_acronyms_and_requested_item_count():
+    assert derive_title("Prepare a project status brief for UI QA and deliver a Markdown report") == "Project Status UI QA Report"
+    assert derive_title("Prepare a project status brief for ui qa and deliver a Markdown report") == "Project Status UI QA Report"
+    assert derive_title("Prepare a status brief for QA Alpha and deliver a Markdown report") == "Status QA Alpha Report"
+    assert requested_item_count("Research three robotics companies and compare products") == 3
+    assert requested_item_count("Compare 2 products with sources") == 2
+    assert requested_item_count("Research robotics companies") is None
+
+
+def test_heuristic_plan_respects_requested_research_count(tmp_path):
+    settings, db, repo, user, registry = _setup(tmp_path)
+    snapshot = {"mode": "unavailable", "connections": [], "restricted": [], "available": [], "error": "No gateway"}
+    plan, _ = _async_plan(
+        settings,
+        registry,
+        {
+            "id": "t3",
+            "user_id": user["id"],
+            "objective": "Research three robotics companies, compare their products and publicly available pricing, and create a sourced research report for UI QA.",
+        },
+        snapshot,
+    )
+    search = next(s for s in plan["steps"] if s["tool"] == "research.search")
+    fetch = next(s for s in plan["steps"] if s["tool"] == "research.fetch")
+    assert search["arguments"]["max_results"] == 3
+    assert fetch["arguments"]["max_pages"] == 3
     db.close()

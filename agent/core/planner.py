@@ -354,7 +354,13 @@ class Planner:
             if len(title) < 2:
                 title = "Orbit Report"
             if research_requested:
-                max_sources = max(1, min(self.settings.research_max_sources, 8))
+                configured_sources = max(1, min(self.settings.research_max_sources, 8))
+                requested_sources = intent_mod.requested_item_count(objective)
+                max_sources = (
+                    min(configured_sources, requested_sources)
+                    if requested_sources
+                    else configured_sources
+                )
                 search_id = add_step(
                     "research.search",
                     f"Search the web for sources on: {truncate(query, 120)}",

@@ -33,6 +33,63 @@ def clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", (text or "").strip())
 
 
+NUMBER_WORDS: dict[str, int] = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+}
+TITLE_ACRONYMS: dict[str, str] = {
+    "ui": "UI", "qa": "QA", "mvp": "MVP", "ai": "AI", "api": "API",
+    "sdk": "SDK", "cli": "CLI", "sql": "SQL", "sse": "SSE", "http": "HTTP",
+    "https": "HTTPS", "json": "JSON", "html": "HTML", "css": "CSS",
+    "url": "URL", "id": "ID", "pdf": "PDF", "github": "GitHub",
+    "openrouter": "OpenRouter",
+}
+
+
+def requested_item_count(text: str) -> int | None:
+    """Return a requested bounded item count (e.g. 'three robotics companies' -> 3)."""
+    match = re.search(
+        r"\b(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})"
+        r"(?:\s+[A-Za-z][A-Za-z0-9'-]*){0,3}\s+"
+        r"(companies|competitors|sources|items|products|options)\b",
+        text or "",
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    raw = match.group(1).lower()
+    value = int(raw) if raw.isdigit() else NUMBER_WORDS.get(raw)
+    if value is None:
+        return None
+    return max(1, min(value, 8))
+
+
+def _display_tokens(text: str) -> list[str]:
+    """Like salient_tokens, but preserves original case for title formatting."""
+    tokens = re.findall(r"[A-Za-z][A-Za-z0-9'-]{1,}", text or "")
+    out: list[str] = []
+    seen: set[str] = set()
+    for token in tokens:
+        token = token.strip("'-")
+        lower = token.lower()
+        if len(lower) < 2 or lower in STOPWORDS or lower in ACTION_WORDS or lower in seen:
+            continue
+        seen.add(lower)
+        out.append(token)
+    return out
+
+
+def _title_token(token: str) -> str:
+    lower = token.lower()
+    if len(token) >= 2 and token.isupper() and any(ch.isalpha() for ch in token):
+        return token
+    if lower in TITLE_ACRONYMS:
+        return TITLE_ACRONYMS[lower]
+    if any(ch.isupper() for ch in token[1:]):
+        return token
+    return token[:1].upper() + token[1:].lower()
+
+
 def salient_tokens(text: str) -> list[str]:
     tokens = re.findall(r"[A-Za-z][A-Za-z0-9'-]{1,}", (text or "").lower())
     out: list[str] = []
@@ -57,10 +114,10 @@ def derive_title(objective: str) -> str:
         w in lower for w in ("research", "compare", "report", "companies", "pricing")
     ):
         return "Scheduled Reminder"
-    tokens = salient_tokens(objective)[:5]
+    tokens = _display_tokens(objective)[:5]
     if not tokens:
         return "Orbit Report"
-    base = " ".join(t.capitalize() for t in tokens)
+    base = " ".join(_title_token(t) for t in tokens)
     reporty = ("report", "research", "compare", "comparison", "summary", "brief", "analysis", "review", "pricing")
     if any(w in lower for w in reporty):
         return truncate(f"{base} Report", 100)

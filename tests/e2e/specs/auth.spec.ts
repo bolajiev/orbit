@@ -8,6 +8,8 @@ test("landing page explains the product and routes to auth", async ({ page }) =>
     page.getByRole("heading", { name: /Close it\. It keeps running\./ }),
   ).toBeVisible();
   await expect(page.getByText(/A tab closes\./).first()).toBeVisible();
+  await expect(page.getByText(/running on a Fly\.io Sprite/i)).toBeVisible();
+  await expect(page.getByText(/orbit-agent-cafba\.sprites\.app/).first()).toBeVisible();
   await expect(page.getByText("Robotics Company").first()).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,

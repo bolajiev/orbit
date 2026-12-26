@@ -28,6 +28,12 @@ async def generate_report(ctx: ToolContext, args: GenerateReportArgs) -> dict[st
                 if isinstance(m, dict) and m.get("id") not in seen_mem:
                     seen_mem.add(m.get("id"))
                     memories.append(m)
+    from ..core.intent import requested_item_count
+
+    requested_count = requested_item_count(ctx.objective)
+    if requested_count:
+        documents = documents[:requested_count]
+        search_sources = search_sources[:requested_count]
     task = ctx.repo.get_task(ctx.task_id)
     for m in ((task or {}).get("memory_context") or {}).get("memories", []):
         if isinstance(m, dict) and m.get("id") and m["id"] not in seen_mem:

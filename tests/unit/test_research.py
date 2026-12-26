@@ -146,3 +146,54 @@ def test_research_transient_failures_retry_but_not_found_does_not():
     assert result["succeeded"] == 0 and result["failed"] == 1
     assert "404" in result["documents"][0]["error"]
     assert result["documents"][0]["transient"] is False
+
+
+def test_research_search_filters_irrelevant_hits_and_honors_requested_limit():
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.params.get("list") == "search"
+        return httpx.Response(
+            200,
+            json={
+                "query": {
+                    "search": [
+                        {
+                            "title": "Neura Robotics",
+                            "snippet": "German robotics company building cognitive robots.",
+                            "timestamp": "2026-12-01T00:00:00Z",
+                        },
+                        {
+                            "title": "SharkNinja",
+                            "snippet": "American product design and technology company.",
+                            "timestamp": "2026-12-01T00:00:00Z",
+                        },
+                        {
+                            "title": "USRobotics",
+                            "snippet": "U.S. Robotics Corporation is a company that produces USRobotics computer modems.",
+                            "timestamp": "2026-12-01T12:00:00Z",
+                        },
+                        {
+                            "title": "Universal Robots",
+                            "snippet": "Danish robotics company making collaborative robot arms.",
+                            "timestamp": "2026-12-02T00:00:00Z",
+                        },
+                        {
+                            "title": "Mantis Robotics",
+                            "snippet": "American robotics company building human-centered robots.",
+                            "timestamp": "2026-12-03T00:00:00Z",
+                        },
+                        {
+                            "title": "X Square Robot",
+                            "snippet": "Chinese robotics company building wheeled bimanual robots.",
+                            "timestamp": "2026-12-04T00:00:00Z",
+                        },
+                    ]
+                }
+            },
+        )
+
+    service = _mock_service(handler)
+    result = asyncio.run(service.search("robotics companies product portfolio", max_results=3))
+    titles = [s["title"] for s in result["sources"]]
+    assert titles == ["Neura Robotics", "Universal Robots", "Mantis Robotics"]
+    assert "SharkNinja" not in titles and "USRobotics" not in titles
+    assert len(result["sources"]) == 3

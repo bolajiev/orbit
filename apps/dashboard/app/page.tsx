@@ -91,7 +91,7 @@ export default function LandingPage() {
           <span className="flex items-center gap-2">
             <span className="inline-block h-2 w-2 animate-blink bg-signal-500" />
             Runtime online
-            <span className="hidden text-bone-500 sm:inline">/ fra · fly.io machine</span>
+            <span className="hidden text-bone-500 sm:inline">/ fra · fly.io sprite</span>
           </span>
         </div>
       </div>
@@ -152,7 +152,7 @@ export default function LandingPage() {
                   running.
                 </h1>
                 <p className="mt-7 max-w-[37rem] text-[16px] leading-[1.65] text-ink/80">
-                  Orbit is a personal operating agent running on a Fly.io Machine. Give it a
+                  Orbit is a personal operating agent running on a Fly.io Sprite. Give it a
                   goal: it plans bounded steps, runs real tools, waits for your approval before
                   external writes, and saves the deliverable on durable disk — whether or not
                   your browser is still open.
@@ -172,7 +172,7 @@ export default function LandingPage() {
                   </Link>
                 </div>
                 <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.05em] text-ink/55">
-                  No card required / live at orbit-personal-agent.fly.dev
+                  No card required / live at orbit-agent-cafba.sprites.app
                 </p>
               </div>
 
@@ -455,7 +455,7 @@ export default function LandingPage() {
               <div className="mt-8 border-2 border-ink bg-bone-100 p-4 font-mono text-[10px] uppercase leading-relaxed tracking-[0.04em] text-ink/70">
                 Built for Fly.io Hack-mas 2026
                 <br />
-                Live on Fly.io Machines / Frankfurt (fra)
+                Live on a Fly.io Sprite / Frankfurt (fra)
               </div>
             </div>
             <div className="border-t-2 border-ink">
