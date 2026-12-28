@@ -1,0 +1,133 @@
+{
+  "tts_provider": "kokoro",
+  "voice_id": "af_heart",
+  "voice_credit": "Voice: Kokoro-82M (af_heart), generated on-device.",
+  "bgm": {
+    "path": "assets/bgm/track.wav",
+    "volume": 0.13,
+    "mode": "reuse-loop",
+    "provider": "local-synth-reuse",
+    "duration_s": 120.16
+  },
+  "bgm_pending": false,
+  "bgm_provider": "local-synth-reuse",
+  "bgm_pid": null,
+  "bgm_log": null,
+  "bgm_mode": "reuse-loop",
+  "bgm_target_duration_s": 120.16,
+  "bgm_seed_duration_s": null,
+  "bgm_loop_count": 3,
+  "bgm_replaces": null,
+  "voices": [
+    {
+      "id": "v01",
+      "path": "assets/voice/v01.wav",
+      "duration_s": 6.784,
+      "words": []
+    },
+    {
+      "id": "v02",
+      "path": "assets/voice/v02.wav",
+      "duration_s": 5.397,
+      "words": []
+    },
+    {
+      "id": "v03",
+      "path": "assets/voice/v03.wav",
+      "duration_s": 6.613,
+      "words": []
+    },
+    {
+      "id": "v04",
+      "path": "assets/voice/v04.wav",
+      "duration_s": 5.824,
+      "words": []
+    },
+    {
+      "id": "v05",
+      "path": "assets/voice/v05.wav",
+      "duration_s": 7.019,
+      "words": []
+    },
+    {
+      "id": "v06",
+      "path": "assets/voice/v06.wav",
+      "duration_s": 6.613,
+      "words": []
+    },
+    {
+      "id": "v07",
+      "path": "assets/voice/v07.wav",
+      "duration_s": 5.888,
+      "words": []
+    },
+    {
+      "id": "v08",
+      "path": "assets/voice/v08.wav",
+      "duration_s": 6.955,
+      "words": []
+    },
+    {
+      "id": "v09a",
+      "path": "assets/voice/v09a.wav",
+      "duration_s": 3.648,
+      "words": []
+    },
+    {
+      "id": "v09b",
+      "path": "assets/voice/v09b.wav",
+      "duration_s": 3.52,
+      "words": []
+    },
+    {
+      "id": "v10",
+      "path": "assets/voice/v10.wav",
+      "duration_s": 5.675,
+      "words": []
+    },
+    {
+      "id": "v11",
+      "path": "assets/voice/v11.wav",
+      "duration_s": 5.547,
+      "words": []
+    },
+    {
+      "id": "v12a",
+      "path": "assets/voice/v12a.wav",
+      "duration_s": 6.528,
+      "words": []
+    },
+    {
+      "id": "v12b",
+      "path": "assets/voice/v12b.wav",
+      "duration_s": 3.179,
+      "words": []
+    },
+    {
+      "id": "v13",
+      "path": "assets/voice/v13.wav",
+      "duration_s": 5.717,
+      "words": []
+    },
+    {
+      "id": "v14",
+      "path": "assets/voice/v14.wav",
+      "duration_s": 4.651,
+      "words": []
+    },
+    {
+      "id": "v15",
+      "path": "assets/voice/v15.wav",
+      "duration_s": 4.053,
+      "words": []
+    },
+    {
+      "id": "v16",
+      "path": "assets/voice/v16.wav",
+      "duration_s": 2.027,
+      "words": []
+    }
+  ],
+  "sfx": [],
+  "total_duration_s": 95.638
+}

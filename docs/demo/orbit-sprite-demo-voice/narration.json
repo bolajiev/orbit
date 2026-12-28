@@ -1,0 +1,128 @@
+[
+  {
+    "id": "v01",
+    "start": 0.45,
+    "text": "Orbit is a personal operating agent that plans, executes, and remembers \u2014 even after you close the tab.",
+    "duration": 6.784,
+    "end": 7.234
+  },
+  {
+    "id": "v02",
+    "start": 10.5,
+    "text": "This is the live demo running on a Fly dot i o Sprite, with durable state on its disk.",
+    "duration": 5.397,
+    "end": 15.897
+  },
+  {
+    "id": "v03",
+    "start": 17.6,
+    "text": "The workspace persists tasks, projects, memory, deliverables, and schedules \u2014 server side, not in the browser.",
+    "duration": 6.613,
+    "end": 24.213
+  },
+  {
+    "id": "v04",
+    "start": 25.1,
+    "text": "On Integrations, Orbit discovers the connected fly machines Sprites Connector through the gateway.",
+    "duration": 5.824,
+    "end": 30.924
+  },
+  {
+    "id": "v05",
+    "start": 31.45,
+    "text": "The policy allows one read only endpoint on the Fly Machines A P I. Orbit never sees the provider key.",
+    "duration": 7.019,
+    "end": 38.469
+  },
+  {
+    "id": "v06",
+    "start": 38.65,
+    "text": "When we test the connection, the Sprite gateway injects the stored token and returns HTTP two hundred.",
+    "duration": 6.613,
+    "end": 45.263
+  },
+  {
+    "id": "v07",
+    "start": 47.8,
+    "text": "This real task ran memory search, project context, and connector dot read through the gateway.",
+    "duration": 5.888,
+    "end": 53.688
+  },
+  {
+    "id": "v08",
+    "start": 53.87,
+    "text": "Task events confirm the fly machines gateway returned HTTP two hundred, with only safe machine fields.",
+    "duration": 6.955,
+    "end": 60.825
+  },
+  {
+    "id": "v09a",
+    "start": 61.01,
+    "text": "Now we submit a new research objective live on the Sprite.",
+    "duration": 3.648,
+    "end": 64.658
+  },
+  {
+    "id": "v09b",
+    "start": 65.8,
+    "text": "Orbit plans the work, retrieves memory, and starts executing.",
+    "duration": 3.52,
+    "end": 69.32
+  },
+  {
+    "id": "v10",
+    "start": 70.6,
+    "text": "Orbit searches Wikipedia, fetches real source pages, and writes a cited Markdown report.",
+    "duration": 5.675,
+    "end": 76.275
+  },
+  {
+    "id": "v11",
+    "start": 78.8,
+    "text": "Five bounded steps completed, including real research fetches and a generated report.",
+    "duration": 5.547,
+    "end": 84.347
+  },
+  {
+    "id": "v12a",
+    "start": 84.53,
+    "text": "The report includes inline citations and clearly labels unverified pricing instead of inventing it.",
+    "duration": 6.528,
+    "end": 91.058
+  },
+  {
+    "id": "v12b",
+    "start": 91.8,
+    "text": "It stays available as a durable Markdown deliverable.",
+    "duration": 3.179,
+    "end": 94.979
+  },
+  {
+    "id": "v13",
+    "start": 99.0,
+    "text": "Deliverables are saved on the Sprite disk and indexed in S Q Lite for authenticated download.",
+    "duration": 5.717,
+    "end": 104.717
+  },
+  {
+    "id": "v14",
+    "start": 106.5,
+    "text": "Schedules are stored in S Q Lite and registered as real Sprite Automations.",
+    "duration": 4.651,
+    "end": 111.151
+  },
+  {
+    "id": "v15",
+    "start": 112.1,
+    "text": "The daily robotics briefing is set to run at nine A M U T C.",
+    "duration": 4.053,
+    "end": 116.153
+  },
+  {
+    "id": "v16",
+    "start": 117.1,
+    "text": "Orbit. Close it. It keeps running.",
+    "duration": 2.027,
+    "end": 119.127
+  }
+]
