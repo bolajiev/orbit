@@ -65,7 +65,7 @@ Final run exit code: **0** (`/tmp/orbit-sprite-final-test.log`): 48 backend test
 
 ## Fly.io live deployment verification (first app on Machines)
 
-- Signup/login: `fly auth login --code ...` → `fly auth whoami` = `johnvictor88007773@gmail.com`; org `Johnn` (`personal`).
+- Signup/login: `fly auth login --code ...` → `fly auth whoami` = `johnvictor88007773@gmail.com`; org later converted to shared org `johnn-562`. On 2026-12-28 the official account `jimohvictor2007@gmail.com` was logged in, accepted the org invitation, promoted to admin, and verified access to the app, Sprite, `fly-machines` connector, tokens and both Sprite Automations.
 - Launch: `fly launch --no-deploy --org personal --region fra --no-db --no-redis --no-object-storage --yes --name orbit-personal-agent --dockerfile Dockerfile --internal-port 3010 --auto-stop stop` → app created, `fly.toml` written and valid.
 - Volume + secrets: `fly volumes create orbit --region fra --size 1 --yes`; `fly secrets set --stage ORBIT_SESSION_SECRET=... ORBIT_INTERNAL_TOKEN=...` (generated, not committed).
 - Deploy: `fly deploy -a orbit-personal-agent` → **exit 0**, image size **127 MB**, machine `9080e60eead578` created in `fra`.
@@ -76,7 +76,7 @@ Final run exit code: **0** (`/tmp/orbit-sprite-final-test.log`): 48 backend test
 
 ## Fly.io Sprite live verification (competition runtime)
 
-- **Sprite:** `orbit-agent` in org `johnn-562` (personal); public URL <https://orbit-agent-cafba.sprites.app>; Ubuntu 26.04, Python 3.14.8, Node v26.10.0.
+- **Sprite:** `orbit-agent` in shared org `johnn-562`; public URL <https://orbit-agent-cafba.sprites.app>; Ubuntu 26.04, Python 3.14.8, Node v26.10.0.
 - **Deploy:** repository pushed as tar + extracted to `/home/sprite/orbit`; `scripts/deploy.sh` ran inside the Sprite: created durable `/data/orbit`, installed Python/Node deps, built Next.js standalone, linked `/opt/orbit`, registered service `http` (`/home/sprite/orbit/scripts/start_prod.sh`, port 3010, restart always). Public URL auth enabled with `fly sprites config update orbit-agent --url-auth public`. Fixed `deploy.sh` to copy `.next/static` and `public` into the standalone bundle; verified CSS/JS assets return HTTP 200 externally and headless Chromium renders the new industrial UI.
 - **Live smoke test:** registered user via public API, created project/memory/task, completed 3 steps, downloaded 1283-byte Markdown artifact. Cold restart (`fly sprites stop --cold --force --yes` then `fly sprites start --cold`) → health 200, login OK, old task/artifact/memory/schedule/connector all persisted on `/data/orbit`.
 - **Real Sprites Connector:** discovery inside Sprite returned `sprites_gateway`, 1 connection + 137 available providers. Created least-privilege custom API connector `fly-machines` (connection `IdRdhCs1HwVM7h6WM7o50Q`, provider `custom_api`, base `https://api.machines.dev/v1`, test URL `.../apps/orbit-personal-agent/machines`, policy `name_prefix=orbit-agent`, `allowed_endpoints=["/apps/orbit-personal-agent/machines"]`, credential = 30-day org token stored encrypted by gateway).

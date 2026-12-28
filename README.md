@@ -31,7 +31,7 @@ Built with **FastAPI + SQLite + Next.js (TypeScript) + Fly Sprites Connectors + 
 
 ## Live Fly.io deployment (first app)
 
-- **App:** `orbit-personal-agent` (personal org) · **URL:** <https://orbit-personal-agent.fly.dev>
+- **App:** `orbit-personal-agent` (org `johnn-562`) · **URL:** <https://orbit-personal-agent.fly.dev>
 - **Machine:** `9080e60eead578` — shared-cpu-1x, 1GB RAM, region `fra` (Frankfurt), auto-stop/auto-start enabled
 - **Volume:** `orbit` (1 GB) mounted at `/data/orbit` for SQLite state and artifacts
 - **Secrets:** `ORBIT_SESSION_SECRET` and `ORBIT_INTERNAL_TOKEN` stored as Fly secrets; `ORBIT_APP_ENV=production`, `ORBIT_COOKIE_SECURE=true`
@@ -41,7 +41,7 @@ Built with **FastAPI + SQLite + Next.js (TypeScript) + Fly Sprites Connectors + 
 
 ### Live Fly.io Sprite (competition runtime)
 
-- **Sprite:** `orbit-agent` (organization `johnn-562`) · **URL:** <https://orbit-agent-cafba.sprites.app>
+- **Sprite:** `orbit-agent` (organization `johnn-562`; official Fly.io account `jimohvictor2007@gmail.com` is admin) · **URL:** <https://orbit-agent-cafba.sprites.app>
 - **Live demo account:** `demo@orbit.local` / `orbit-demo-2026` (shared public demo workspace seeded through the real API; contains no personal data)
 - **Service:** `http` on port 3010 (`scripts/start_prod.sh`), public URL auth, auto-restart always
 - **Runtime:** Ubuntu 26.04, Python 3.14.8, Node v26.10.0, Next.js standalone build; durable data at `/data/orbit` on the Sprite root disk

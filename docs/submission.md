@@ -11,7 +11,7 @@ Deadline: **before midnight PST Friday, January 1, 2027** (08:00 WAT Saturday, J
 |---|---|
 | Your name | _Your name_ |
 | Email address | _Your email_ |
-| Fly.io account email (if different) | _Only needed if different_ |
+| Fly.io account email (if different) | `jimohvictor2007@gmail.com` (official Fly.io account, admin of org `johnn-562`) |
 | What is your agent called? | **Orbit** |
 | What does your agent do? | Orbit is a persistent personal operating agent that turns natural-language goals into bounded plans, executes real tools on a Fly.io Sprite, preserves memory and task state across browser closes and restarts, produces sourced Markdown deliverables, and keeps external writes behind approval. It uses a real Sprites Connector through the gateway and real Fly.io Sprite Automations for schedules. |
 | Which Sprites connector(s) did you use? | Custom API Sprites Connector `fly-machines` (provider `custom_api`) through the Sprites Gateway — authenticated read-only request to `GET /apps/orbit-personal-agent/machines` on the Fly.io Machines API, returning HTTP 200. GitHub/Box adapters are implemented and tested against a local gateway double, but are not connected live. |
