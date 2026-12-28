@@ -270,10 +270,25 @@ class SchedulerService:
             template["project_id"],
             template["execution_mode"],
             source_schedule_id=schedule["id"],
+            timezone=schedule.get("timezone") or "UTC",
         )
         self.repo.record_schedule_run(schedule["id"], task["id"], triggered_by, scheduled_for)
         self._notify()
         return task
+
+    async def run_now(self, user_id: str, schedule_id: str) -> dict[str, Any]:
+        """Authenticated dashboard 'Run now': spawn a task without moving the next run."""
+        schedule = self.repo.get_schedule(user_id, schedule_id)
+        if not schedule:
+            raise OrbitError(ErrorCode.NOT_FOUND, "Schedule not found.")
+        task = self._spawn_task(schedule, "manual", None)
+        self.repo.update_schedule(schedule_id, {"last_run_at": utcnow_iso()})
+        return {
+            "schedule_id": schedule_id,
+            "task_id": task["id"],
+            "task_status": task["status"],
+            "next_run_at": schedule.get("next_run_at"),
+        }
 
     async def trigger_internal(
         self, schedule_id: str, *, triggered_by: str = "sprite_automation"

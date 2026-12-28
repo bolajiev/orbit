@@ -20,7 +20,7 @@ import {
   eventLabel,
   eventSummary,
   formatBytes,
-  formatDateTime,
+  formatDateTimeInTimeZone,
   relativeTime,
   taskStatusMeta,
   truncate,
@@ -35,6 +35,7 @@ import type {
 } from "@/lib/types";
 import { PageHeader, ErrorBanner } from "@/components/layout/PageHeader";
 import { ObjectiveComposer } from "@/components/dashboard/ObjectiveComposer";
+import { ScheduleActions } from "@/components/schedules/ScheduleActions";
 import { EventIcon } from "@/components/activity/EventIcon";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -87,7 +88,17 @@ export default function OverviewPage() {
   useEffect(() => {
     load();
     const timer = setInterval(() => load(), 5000);
-    return () => clearInterval(timer);
+    const refreshOnFocus = () => load();
+    const refreshOnVisible = () => {
+      if (!document.hidden) load();
+    };
+    window.addEventListener("focus", refreshOnFocus);
+    document.addEventListener("visibilitychange", refreshOnVisible);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refreshOnFocus);
+      document.removeEventListener("visibilitychange", refreshOnVisible);
+    };
   }, [load]);
 
   const activeTasks = tasks.filter((t) => ACTIVE_STATUSES.has(t.status));
@@ -417,6 +428,7 @@ export default function OverviewPage() {
                     {upcoming.map((schedule) => (
                       <div
                         key={schedule.id}
+                        data-schedule-id={schedule.id}
                         className="rounded-[3px] border border-white/[0.06] bg-white/[0.02] p-3"
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -441,7 +453,7 @@ export default function OverviewPage() {
                         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-zinc-500">
                           <span className="font-mono text-zinc-400">
                             {schedule.kind === "once"
-                              ? formatDateTime(schedule.next_run_at)
+                              ? formatDateTimeInTimeZone(schedule.next_run_at, schedule.timezone)
                               : schedule.schedule_expression}
                           </span>
                           <span className="text-zinc-700">·</span>
@@ -463,6 +475,7 @@ export default function OverviewPage() {
                                 ? "Automation registration error · SQLite scheduler active"
                                 : "SQLite-backed scheduler active"}
                         </div>
+                        <ScheduleActions schedule={schedule} onChanged={() => load()} />
                       </div>
                     ))}
                   </div>

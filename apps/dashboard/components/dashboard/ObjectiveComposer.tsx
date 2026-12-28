@@ -54,10 +54,15 @@ export function ObjectiveComposer({
     setError("");
     setBusy(true);
     try {
+      const timezone =
+        typeof Intl !== "undefined"
+          ? Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
+          : "UTC";
       const created = await api.post<{ id: string }>("/api/tasks", {
         objective: trimmed,
         project_id: projectId || null,
         execution_mode: "autonomous",
+        timezone,
       });
       setObjective("");
       onCreated?.();

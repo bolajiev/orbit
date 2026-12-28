@@ -112,6 +112,27 @@ def test_schedule_crud_validation_and_local_scheduler_fires_once(tmp_path):
         assert updated["enabled"] is True and updated["name"] == "Weekday report"
         assert updated["schedule_expression"] == "30 10 * * 1-5"
         assert updated["next_run_at"].endswith("Z")
+        # Run now creates a task without moving the schedule's next_run_at; other users cannot trigger it.
+        before_next = updated["next_run_at"]
+        r = client.post(f"/api/schedules/{cron_s['id']}/run", headers=auth["headers"])
+        assert r.status_code == 201, r.text
+        run_body = r.json()
+        assert run_body["task_id"] and run_body["next_run_at"] == before_next
+        run_task = wait_task(client, run_body["task_id"], timeout=15)
+        assert run_task["status"] == "completed"
+        run_detail = client.get(f"/api/schedules/{cron_s['id']}").json()["schedule"]
+        assert run_detail["next_run_at"] == before_next
+        assert any(run["triggered_by"] == "manual" for run in run_detail["runs"])
+        other = register_user(client, email="schedule-other@example.com")
+        assert client.post(f"/api/schedules/{cron_s['id']}/run", headers=other["headers"]).status_code == 404
+        # Sign back in as the schedule owner for the remaining PATCH/DELETE checks.
+        relogin = client.post(
+            "/api/auth/login",
+            json={"email": auth["email"], "password": auth["password"]},
+        )
+        assert relogin.status_code == 200
+        auth["headers"] = {"X-CSRF-Token": relogin.json()["csrf_token"]}
+
         assert client.patch(f"/api/schedules/{cron_s['id']}", json={}, headers=auth["headers"]).status_code == 422
         assert client.delete(f"/api/schedules/{cron_s['id']}", headers=auth["headers"]).status_code == 204
         assert client.get(f"/api/schedules/{cron_s['id']}").status_code == 404

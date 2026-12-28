@@ -40,6 +40,25 @@ export function formatDateTime(iso?: string | null): string {
   });
 }
 
+export function formatDateTimeInTimeZone(iso?: string | null, timeZone?: string | null): string {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const zone = timeZone?.trim();
+  if (!zone) return formatDateTime(iso);
+  try {
+    return date.toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: zone,
+    });
+  } catch {
+    return formatDateTime(iso);
+  }
+}
+
 export function formatDateTimeFull(iso?: string | null): string {
   if (!iso) return "—";
   const date = new Date(iso);

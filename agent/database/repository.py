@@ -201,6 +201,7 @@ class Repository:
         execution_mode: str = "autonomous",
         *,
         source_schedule_id: str | None = None,
+        timezone: str | None = None,
     ) -> dict:
         tid = new_id("tsk")
         now = utcnow_iso()
@@ -214,11 +215,13 @@ class Repository:
             payload["project_id"] = project_id
         if source_schedule_id:
             payload["schedule_id"] = source_schedule_id
+        if timezone:
+            payload["timezone"] = timezone
         with self.db.transaction() as conn:
             conn.execute(
-                "INSERT INTO tasks(id,user_id,project_id,objective,status,execution_mode,created_at,updated_at) "
-                "VALUES (?,?,?,?,?,?,?,?)",
-                (tid, user_id, project_id, objective, "queued", execution_mode, now, now),
+                "INSERT INTO tasks(id,user_id,project_id,objective,status,execution_mode,timezone,created_at,updated_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
+                (tid, user_id, project_id, objective, "queued", execution_mode, timezone, now, now),
             )
             self._insert_event(conn, tid, "task.created", payload, now)
         return self.get_task_for_user(user_id, tid)  # type: ignore[return-value]

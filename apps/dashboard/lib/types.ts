@@ -111,6 +111,7 @@ export interface TaskSummary {
   error_code: string | null;
   error_message: string | null;
   execution_mode: string;
+  timezone?: string | null;
   cancel_requested: boolean;
   created_at: string;
   started_at: string | null;

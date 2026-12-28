@@ -20,7 +20,7 @@ Built with **FastAPI + SQLite + Next.js (TypeScript) + Fly Sprites Connectors + 
 | External write approval binding (GitHub issue, Box upload) | **Implemented & tested** | Exact-argument hash binding, supersede on change, reject flow |
 | Schedules: SQLite + Sprite Automation registration + internal trigger | **Implemented & verified live** | Real Sprite Automation registered and ran (exit 0 → task completed); SQLite poller safety net |
 | Restart recovery (safe read retry, ambiguous external write review) | **Implemented & tested** | Completed steps never repeated |
-| Next.js dashboard + industrial landing/auth system (7 sections, real SSE timeline, mobile) | **Implemented & tested** | 11 Playwright browser tests |
+| Next.js dashboard + industrial landing/auth system (7 sections, real SSE timeline, mobile) | **Implemented & tested** | 13 Playwright browser tests |
 | **Fly.io account + first app on Fly Machines** | **Live** | <https://orbit-personal-agent.fly.dev> — deployed 2026-12-22, machine restarted and volume persistence verified |
 | **Real Fly.io Sprite deployment** | **Live & verified** | Sprite `orbit-agent` at <https://orbit-agent-cafba.sprites.app> — service `http` on port 3010, cold restart persisted SQLite, artifacts, memories, schedules and connector state |
 | **Real Sprites Connector used** | **Live & verified** | Custom API connector `fly-machines` (Fly.io Machines API) through the Sprites gateway; real authenticated `HTTP 200`; evidence in [docs/connector-proof.md](docs/connector-proof.md) |

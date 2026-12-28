@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from agent.core.intent import derive_title, requested_item_count
+from agent.core.intent import derive_title, detect_schedule, requested_item_count
 from agent.core.planner import Planner
 from agent.core.policy import PolicyEngine
 from agent.database.db import Database
@@ -323,4 +323,71 @@ def test_heuristic_plan_respects_requested_research_count(tmp_path):
     fetch = next(s for s in plan["steps"] if s["tool"] == "research.fetch")
     assert search["arguments"]["max_results"] == 3
     assert fetch["arguments"]["max_pages"] == 3
+    db.close()
+
+
+def test_reminder_and_memory_commands_are_narrow_and_timezone_aware(tmp_path):
+    # Reminder: "review the research report" must not trigger research/report steps.
+    fixed_now = datetime(2026, 12, 29, 20, 0, tzinfo=timezone.utc)  # 12:00 PST
+    sched = detect_schedule(
+        "Remind me to review the research report tomorrow at 9am.",
+        now=fixed_now,
+        tz_name="America/Los_Angeles",
+    )
+    assert sched is not None
+    assert sched["timezone"] == "America/Los_Angeles"
+    assert sched["expression"] == "2026-12-30T17:00:00Z"
+    assert "review the research report" in sched["objective"]
+
+    settings, db, repo, user, registry = _setup(tmp_path)
+    snapshot = {"mode": "unavailable", "connections": [], "restricted": [], "available": [], "error": "No gateway"}
+    plan, intent = _async_plan(
+        settings,
+        registry,
+        {
+            "id": "t-reminder",
+            "user_id": user["id"],
+            "objective": "Remind me to review the research report tomorrow at 9am.",
+            "timezone": "America/Los_Angeles",
+        },
+        snapshot,
+    )
+    assert [s["tool"] for s in plan["steps"]] == ["memory.search", "schedule.create"]
+    sched_args = plan["steps"][1]["arguments"]
+    assert sched_args["timezone"] == "America/Los_Angeles"
+    assert sched_args["schedule_expression"].endswith("T17:00:00Z")
+    assert intent["deliverable"]["type"] == "scheduled_followup"
+    assert intent["signals"]["research"] is False and intent["signals"]["report"] is False
+
+    # Memory save: incidental words like "reports" and "pricing" must not trigger a report.
+    memory_objective = (
+        "Remember that I prefer all reports in concise bullet points and always label unverified pricing."
+    )
+    plan2, intent2 = _async_plan(
+        settings,
+        registry,
+        {"id": "t-memory", "user_id": user["id"], "objective": memory_objective},
+        snapshot,
+    )
+    assert [s["tool"] for s in plan2["steps"]] == ["memory.search", "memory.save"]
+    assert "concise bullet points" in plan2["steps"][1]["arguments"]["content"]
+    assert intent2["deliverable"]["type"] == "memory_entry"
+    assert intent2["deliverable"]["title"] == "Memory Note"
+    assert intent2["signals"]["research"] is False and intent2["signals"]["report"] is False
+    db.close()
+
+
+def test_heuristic_plan_retry_limit_matches_configured_setting(tmp_path):
+    settings, db, repo, user, registry = _setup(tmp_path, max_attempts=3)
+    snapshot = {"mode": "unavailable", "connections": [], "restricted": [], "available": [], "error": "No gateway"}
+    plan, _ = _async_plan(
+        settings,
+        registry,
+        {"id": "t-retry", "user_id": user["id"], "objective": "Remind me to call Alex tomorrow at 9am."},
+        snapshot,
+    )
+    memory_search = next(s for s in plan["steps"] if s["tool"] == "memory.search")
+    schedule_step = next(s for s in plan["steps"] if s["tool"] == "schedule.create")
+    assert memory_search["max_attempts"] == 3
+    assert schedule_step["max_attempts"] == 1
     db.close()

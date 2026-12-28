@@ -82,7 +82,12 @@ class Planner:
         connector_snapshot: dict[str, Any],
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         objective = task["objective"]
-        intent = await parse_intent(objective, project=project, memories=memory_context.get("memories"))
+        intent = await parse_intent(
+            objective,
+            project=project,
+            memories=memory_context.get("memories"),
+            timezone=task.get("timezone"),
+        )
         if intent.get("requires_clarification"):
             reason = "; ".join(intent.get("ambiguities") or []) or "The objective is ambiguous or requests a destructive action."
             raise OrbitError(
@@ -185,10 +190,10 @@ class Planner:
             elif step.tool == "schedule.create":
                 max_attempts = 1
             else:
-                default_attempts = min(2, self.settings.max_attempts)
+                default_attempts = max(1, min(int(self.settings.max_attempts), 5))
                 max_attempts = min(
                     max(1, int(step.max_attempts or default_attempts)),
-                    self.settings.max_attempts,
+                    max(1, min(int(self.settings.max_attempts), 5)),
                 )
             timeout = min(
                 max(1, int(step.timeout_seconds or spec.timeout_seconds)),
@@ -247,7 +252,9 @@ class Planner:
         signals = intent.get("signals", {})
         reminder_cmd = intent_mod.is_reminder_command(objective)
         memory_cmd = intent_mod.is_memory_command(objective)
-        schedule = intent_mod.detect_schedule(objective)
+        schedule = intent_mod.detect_schedule(
+            objective, tz_name=str(task.get("timezone") or "UTC")
+        )
         issue = intent_mod.detect_issue_write(objective)
         gh_read = intent_mod.detect_github_read(objective) if not issue else None
         research_requested = bool(signals.get("research")) or intent_mod.wants_external_research(objective)
@@ -258,6 +265,14 @@ class Planner:
                 lower,
             )
         )
+        if reminder_cmd or memory_cmd:
+            # Explicit reminders and memory saves are narrow commands; words in
+            # their content must not spawn research reports or connector writes.
+            research_requested = False
+            report_requested = False
+            issue = None
+            gh_read = None
+            action_create = False
         connected = self._connected_providers(connector_snapshot)
         custom_conn = next(
             (
@@ -302,7 +317,11 @@ class Planner:
         ) -> str:
             step_id = f"step_{len(steps) + 1:02d}"
             spec = self.registry.require(tool)
-            max_attempts = 1 if tool in ("schedule.create",) or spec.risk == "external_write" else min(2, self.settings.max_attempts)
+            max_attempts = (
+                1
+                if tool in ("schedule.create",) or spec.risk == "external_write"
+                else max(1, min(int(self.settings.max_attempts), 5))
+            )
             steps.append(
                 {
                     "id": step_id,
@@ -603,6 +622,7 @@ class Planner:
         }
         user_payload = {
             "current_utc": utcnow_iso(),
+            "timezone": task.get("timezone") or "UTC",
             "objective": task["objective"],
             "intent": {k: v for k, v in intent.items() if k != "signals"},
             "project": project,

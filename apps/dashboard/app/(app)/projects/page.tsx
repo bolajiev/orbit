@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   FolderKanban,
@@ -21,6 +22,7 @@ import { Modal } from "@/components/ui/Modal";
 import { SkeletonBlock } from "@/components/ui/Spinner";
 
 export default function ProjectsPage() {
+  const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,6 +67,7 @@ export default function ProjectsPage() {
       setDescription("");
       setCreateOpen(false);
       await load();
+      router.refresh();
     } catch (err) {
       setFormError(errorMessage(err));
     } finally {
@@ -79,6 +82,7 @@ export default function ProjectsPage() {
       await api.delete(`/api/projects/${deleteTarget.id}`);
       setDeleteTarget(null);
       await load();
+      router.refresh();
     } catch (err) {
       setError(errorMessage(err));
       setDeleteTarget(null);

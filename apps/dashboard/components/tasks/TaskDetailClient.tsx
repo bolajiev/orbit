@@ -28,6 +28,7 @@ import {
   formatBytes,
   formatDateTime,
   formatDateTimeFull,
+  formatDateTimeInTimeZone,
   formatDuration,
   memoryTypeMeta,
   relativeTime,
@@ -872,7 +873,10 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
                     <Badge className="border-sky-400/25 bg-sky-400/[0.08] font-mono text-sky-200">
                       {scheduleResult.kind === "once"
-                        ? formatDateTime(scheduleResult.next_run_at)
+                        ? formatDateTimeInTimeZone(
+                            scheduleResult.next_run_at,
+                            scheduleResult.timezone,
+                          )
                         : scheduleResult.schedule_expression}
                     </Badge>
                     <span className="text-[11px] text-zinc-500">{scheduleResult.timezone}</span>
@@ -885,8 +889,16 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
                         : scheduleResult.automation_detail ||
                           "SQLite-backed scheduler active; Sprite Automations will register inside a configured Sprite."}
                   </div>
-                  <div className="font-mono text-[10px] text-zinc-600">
-                    {scheduleResult.schedule_id}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] text-zinc-600">
+                      {scheduleResult.schedule_id}
+                    </span>
+                    <Link
+                      href="/overview"
+                      className="text-[10px] font-medium text-zinc-400 underline-offset-2 hover:text-accent-200 hover:underline"
+                    >
+                      Manage schedules on Overview
+                    </Link>
                   </div>
                 </div>
               </CardContent>
@@ -906,7 +918,9 @@ export function TaskDetailClient({ taskId }: { taskId: string }) {
             <CardContent className="pt-2">
               {latestApprovals.length === 0 ? (
                 <p className="rounded-[3px] border border-white/[0.05] bg-white/[0.015] px-3 py-2.5 text-[11px] leading-relaxed text-zinc-500">
-                  No approvals requested. This task only used read or local tools.
+                  {detail.status === "failed" && detail.steps.length === 0
+                    ? "No approvals were requested — this task failed before any steps could run."
+                    : "No approvals requested. This task only used read or local tools."}
                 </p>
               ) : (
                 <div className="space-y-3">

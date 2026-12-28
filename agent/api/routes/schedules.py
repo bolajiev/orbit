@@ -120,6 +120,16 @@ async def update_schedule(
     return {"schedule": schedule}
 
 
+@router.post("/{schedule_id}/run", status_code=status.HTTP_201_CREATED)
+async def run_schedule_now(
+    schedule_id: str,
+    request: Request,
+    current: dict[str, Any] = Depends(get_current_user),
+) -> dict[str, Any]:
+    rt = get_rt(request)
+    return await rt.scheduler.run_now(current["id"], schedule_id)
+
+
 @router.delete("/{schedule_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_schedule(
     schedule_id: str, request: Request, current: dict[str, Any] = Depends(get_current_user)

@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from ..utils import iso, truncate, utcnow
 
@@ -137,7 +138,9 @@ def extract_research_query(objective: str) -> str:
     return truncate(query, 240)
 
 
-def detect_schedule(objective: str, now: datetime | None = None) -> dict[str, Any] | None:
+def detect_schedule(
+    objective: str, now: datetime | None = None, tz_name: str = "UTC"
+) -> dict[str, Any] | None:
     lower = (objective or "").lower()
     if re.match(r"^\s*(?:please\s+)?(?:remember|note\s+that|keep\s+in\s+mind)\b", lower):
         return None
@@ -153,9 +156,15 @@ def detect_schedule(objective: str, now: datetime | None = None) -> dict[str, An
     if base.tzinfo is None:
         base = base.replace(tzinfo=timezone.utc)
     base = base.astimezone(timezone.utc)
+    tz = (tz_name or "UTC").strip() or "UTC"
+    try:
+        zone = ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError):
+        tz = "UTC"
+        zone = ZoneInfo("UTC")
+    local_now = base.astimezone(zone)
 
     expr: str
-    tz = "UTC"
     name = "Follow-up reminder"
     time_match = re.search(r"\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", lower)
     hour, minute = 9, 0
@@ -196,7 +205,7 @@ def detect_schedule(objective: str, now: datetime | None = None) -> dict[str, An
                 date_part = datetime.strptime(iso_match.group(1), "%Y-%m-%d")
                 hh = int(iso_match.group(2)) if iso_match.group(2) else hour
                 mm = int(iso_match.group(3)) if iso_match.group(3) else minute
-                target = date_part.replace(hour=hh, minute=mm, tzinfo=timezone.utc)
+                target = date_part.replace(hour=hh, minute=mm, tzinfo=zone).astimezone(timezone.utc)
             except ValueError:
                 target = None
         if target is None:
@@ -209,11 +218,13 @@ def detect_schedule(objective: str, now: datetime | None = None) -> dict[str, An
                 offset_days = 1
             elif re.search(r"\bnext week\b", lower):
                 offset_days = 7
-            target = (base + timedelta(days=offset_days)).replace(
+            target = (local_now + timedelta(days=offset_days)).replace(
                 hour=hour, minute=minute, second=0, microsecond=0
-            )
+            ).astimezone(timezone.utc)
             if target <= base + timedelta(minutes=1):
-                target = target + timedelta(days=1)
+                target = (local_now + timedelta(days=offset_days + 1)).replace(
+                    hour=hour, minute=minute, second=0, microsecond=0
+                ).astimezone(timezone.utc)
         expr = iso(target)
         name = "Follow-up reminder"
 
@@ -368,29 +379,38 @@ async def parse_intent(
     *,
     project: dict[str, Any] | None = None,
     memories: list[dict[str, Any]] | None = None,
+    timezone: str | None = None,
 ) -> dict[str, Any]:
     """Structured intent interpretation. Never executes tools."""
     text = clean_text(objective)
     lower = text.lower()
-    schedule = detect_schedule(text)
+    schedule = detect_schedule(text, tz_name=timezone or "UTC")
     issue = detect_issue_write(text)
     gh_read = detect_github_read(text)
     research = wants_external_research(text)
     report = wants_report(text)
     reminder_cmd = is_reminder_command(text)
     memory_cmd = is_memory_command(text)
+    if reminder_cmd or memory_cmd:
+        # Explicit "remind me..." and "remember that..." commands must not be
+        # reclassified into research/report tasks by incidental words inside them
+        # (e.g. "review the research report" or "prefer reports ... pricing").
+        research = False
+        report = False
     memory_content = detect_memory_save(text) if memory_cmd else None
 
     destructive = bool(
         re.search(r"\b(delete|drop|wipe|destroy|format|erase|remove)\b.*\b(all|everything|database|account|files|records)\b", lower)
     )
     deliverable_type = "markdown_report"
-    if reminder_cmd and not research and not report:
+    if reminder_cmd:
         deliverable_type = "scheduled_followup"
-    elif memory_cmd and not research and not report and not schedule:
+    elif memory_cmd:
         deliverable_type = "memory_entry"
 
-    title = derive_title(text)
+    title = (
+        "Scheduled Reminder" if reminder_cmd else ("Memory Note" if memory_cmd else derive_title(text))
+    )
     constraints: list[str] = []
     if research:
         constraints.append("Cite sources with URLs and retrieval timestamps")
@@ -412,7 +432,7 @@ async def parse_intent(
 
     ambiguities: list[str] = []
     if schedule and not re.search(r"\b(tomorrow|today|tonight|next week|at\s+\d|in\s+\d+|every|daily|weekly|hourly|monthly|20\d{2}-\d{2}-\d{2})\b", lower):
-        ambiguities.append("No schedule time was stated; defaulted to tomorrow 09:00 UTC.")
+        ambiguities.append(f"No schedule time was stated; defaulted to tomorrow 09:00 {timezone or 'UTC'}.")
     if len(salient_tokens(text)) == 0 and not schedule and not memory_cmd:
         ambiguities.append("Objective contains no clear action or subject.")
 

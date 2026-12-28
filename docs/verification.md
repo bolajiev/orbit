@@ -14,17 +14,31 @@ Result after post-review fixes (captured in `/tmp/orbit-fixes-test.log`, summari
 
 | Stage | Result |
 |---|---|
-| Backend unit + integration (`pytest tests/unit tests/integration -q`) | **54 passed** in 67.19s |
+| Backend unit + integration (`pytest tests/unit tests/integration -q`) | **57 passed** in 76.34s |
 | Dashboard `tsc --noEmit` | **passed** (0 errors) |
 | Dashboard production build (`next build`) | **passed** (Next.js 16.5.3, 13 routes) |
-| Playwright E2E (`npx playwright test`, 11 tests, real API + Next + local gateway test double) | **11 passed** (2.8m) |
+| Playwright E2E (`npx playwright test`, 13 tests, real API + Next + local gateway test double) | **13 passed** (2.9m) |
 
 The E2E run starts a fresh SQLite data directory in `/tmp`, a local HTTP gateway double on `127.0.0.1:8099` **for connector-adapter UI tests only**, FastAPI on `127.0.0.1:8010`, and the production Next.js build on `127.0.0.1:3010`. It cleans up all processes on exit.
 
-### Backend tests (54)
+### Backend tests (57)
 
-- **Unit (31):** task/step state transitions and invalid-transition enforcement; atomic claim/cancel; planner schema/tool/arg/dependency/risk normalization; policy destructive/unknown/argument/approval-binding/budget checks; heuristic plans for research/reminder/memory/GitHub/Box/fallback connector; memory retrieval scoping/ranking/FTS/secret rejection; research claim/pricing extraction and transient vs 404 fetch behavior; model client structured output fallback, retries, timeout, invalid JSON, tool-call parsing, budget guard, streaming, cost/token usage; connector discovery parsing/redaction/unavailable truthfulness; connector client path safety; scheduler cron/timezone/once validation, SQLite trigger/dedupe/poller, Sprite Automation adapter PUT/PATCH/DELETE and error redaction.
-- **Integration (23):** auth/cookies/CSRF/logout/error shapes; ownership isolation across users; complete objective with ≥3 steps, artifact, events, SSE + Last-Event-ID replay, activity, agent status, episodic memory, memory persistence and login after full app restart; browser-closure independence; cancellation stops future steps and marks in-flight cancelled; safe read recovery retries without repeating completed steps; ambiguous in-flight external write recovery pauses for review, approves once, rejects without write; GitHub read through gateway URL with no auth headers and event capture; external GitHub issue approval binding, argument-change supersede, approve/reject; Box upload multipart approval and verified file ID; integration status/test read-only calls and last-check recording; LLM planner success/correction/fail-closed; transient retry then success; bounded retry exhaustion; non-retryable error no retry; schedule CRUD/validation/local scheduler fires once; internal trigger auth/dedupe/disabled; LLM usage/cost recording; custom API connector discovery normalization, read-only test endpoint and `connector.read` task with safe response summarization; 72-UTF-8-byte password rejection at registration with 72-byte boundary acceptance; blank/whitespace project name rejection on create and patch with trimming; research relevance filtering/requested-count enforcement and acronym-preserving report titles.
+- **Unit (33):** task/step state transitions and invalid-transition enforcement; atomic claim/cancel; planner schema/tool/arg/dependency/risk normalization; policy destructive/unknown/argument/approval-binding/budget checks; heuristic plans for research/reminder/memory/GitHub/Box/fallback connector; memory retrieval scoping/ranking/FTS/secret rejection; research claim/pricing extraction and transient vs 404 fetch behavior; model client structured output fallback, retries, timeout, invalid JSON, tool-call parsing, budget guard, streaming, cost/token usage; connector discovery parsing/redaction/unavailable truthfulness; connector client path safety; scheduler cron/timezone/once validation, SQLite trigger/dedupe/poller, Sprite Automation adapter PUT/PATCH/DELETE and error redaction.
+- **Integration (24):** auth/cookies/CSRF/logout/error shapes; ownership isolation across users; complete objective with ≥3 steps, artifact, events, SSE + Last-Event-ID replay, activity, agent status, episodic memory, memory persistence and login after full app restart; browser-closure independence; cancellation stops future steps and marks in-flight cancelled; safe read recovery retries without repeating completed steps; ambiguous in-flight external write recovery pauses for review, approves once, rejects without write; GitHub read through gateway URL with no auth headers and event capture; external GitHub issue approval binding, argument-change supersede, approve/reject; Box upload multipart approval and verified file ID; integration status/test read-only calls and last-check recording; LLM planner success/correction/fail-closed; transient retry then success; bounded retry exhaustion; non-retryable error no retry; schedule CRUD/validation/local scheduler fires once; internal trigger auth/dedupe/disabled; LLM usage/cost recording; custom API connector discovery normalization, read-only test endpoint and `connector.read` task with safe response summarization; 72-UTF-8-byte password rejection at registration with 72-byte boundary acceptance; blank/whitespace project name rejection on create and patch with trimming; research relevance filtering/requested-count enforcement and acronym-preserving report titles; reminder/memory command narrowing, client-timezone reminder creation, schedule run-now ownership/immutability and retry-limit alignment.
+
+### Second review pass fixes verified (2026-12-29)
+
+Fixed the findings from the second end-to-end in-app review:
+
+- **Explicit reminder/memory commands are narrow:** `Remind me to review the research report…` plans only `memory.search → schedule.create` (no Wikipedia/report), and `Remember that … reports … pricing` plans only `memory.search → memory.save` (no report artifact). Both still save/schedule correctly.
+- **Client timezone handling:** `POST /api/tasks` accepts and persists an IANA `timezone` (migration `002_task_timezone.sql`), `ObjectiveComposer` sends the browser timezone, and reminder time parsing computes local “tomorrow at 9am” in that zone. Live check: `America/Los_Angeles` → `2026-12-29T17:00:00Z`, with schedule `timezone=America/Los_Angeles`.
+- **Schedule timezone display:** Overview and task detail format schedule times with the schedule’s own `timeZone` and label it accordingly (no more PST time labelled UTC).
+- **Schedule management UI:** Overview schedule cards now have **Run now**, **Pause/Resume**, **Edit** (name, cron/ISO expression, timezone, objective) and **Delete** with confirmation, backed by authenticated `POST /api/schedules/{id}/run` + existing PATCH/DELETE routes. Paused schedules remain visible; run-now creates a task without moving `next_run_at`.
+- **Failed planning copy:** failed tasks with zero steps now say “No approvals were requested — this task failed before any steps could run.” instead of claiming only read/local tools ran.
+- **Retry-limit consistency:** heuristic plan steps use the configured `max_attempts` (default 3) for read/local steps, 1 for `schedule.create`/external writes, matching Settings.
+- **Project selector cache:** Projects create/delete calls `router.refresh()` and Overview refreshes on focus/visibility.
+- **Cleanup:** removed the reviewer’s two leftover active reminders from `orbit.tester.2026@example.com`.
+- **Verification:** 57 backend tests (33 unit + 24 integration) and 13 Playwright E2E tests pass; all fixed live on `https://orbit-agent-cafba.sprites.app` (including pause/edit/run-now/delete and memory-only/reminder checks).
 
 ### Post-review fixes verified (2026-12-26)
 
@@ -38,7 +52,7 @@ All findings from the end-to-end review were fixed with regression coverage and 
 
 Final local verification after fixes: **54 backend tests passed** (31 unit + 23 integration), dashboard typecheck + production build passed, **11 Playwright E2E passed**.
 
-### Browser E2E tests (11)
+### Browser E2E tests (13)
 
 1. `approval.spec.ts` — connected gateway providers, test connection via gateway, truthful OpenRouter “Setup required” state.
 2. `approval.spec.ts` — external GitHub write pauses for approval; approve executes exactly once; reject sends no write and fails `APPROVAL_REJECTED`.

@@ -6,8 +6,9 @@ import json
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, Query, Request, status
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ...errors import ErrorCode, OrbitError
 from ...utils import truncate
@@ -24,6 +25,17 @@ class TaskCreate(BaseModel):
     objective: str = Field(min_length=3, max_length=2000)
     project_id: str | None = Field(default=None, max_length=64)
     execution_mode: Literal["autonomous"] = "autonomous"
+    timezone: str | None = Field(default=None, max_length=64)
+
+    @field_validator("timezone")
+    @classmethod
+    def _timezone(cls, v: str | None) -> str:
+        name = (v or "UTC").strip() or "UTC"
+        try:
+            ZoneInfo(name)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError("unknown time zone") from exc
+        return name
 
 
 class ApprovalDecision(BaseModel):
@@ -69,7 +81,11 @@ async def create_task(
         if not rt.repo.get_project(current["id"], payload.project_id):
             raise OrbitError(ErrorCode.NOT_FOUND, "Project not found.")
     task = rt.repo.create_task(
-        current["id"], objective, payload.project_id, payload.execution_mode
+        current["id"],
+        objective,
+        payload.project_id,
+        payload.execution_mode,
+        timezone=payload.timezone or "UTC",
     )
     rt.worker.wake()
     return {
@@ -78,6 +94,7 @@ async def create_task(
         "objective": task["objective"],
         "project_id": task.get("project_id"),
         "execution_mode": task["execution_mode"],
+        "timezone": task.get("timezone"),
         "created_at": task["created_at"],
     }
 
