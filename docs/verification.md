@@ -65,7 +65,7 @@ Final run exit code: **0** (`/tmp/orbit-sprite-final-test.log`): 48 backend test
 
 ## Fly.io live deployment verification (first app on Machines)
 
-- Signup/login: `fly auth login --code ...` → `fly auth whoami` = `johnvictor88007773@gmail.com`; org later converted to shared org `johnn-562`. On 2026-12-28 the official account `jimohvictor2007@gmail.com` was logged in, accepted the org invitation, promoted to admin, and verified access to the app, Sprite, `fly-machines` connector, tokens and both Sprite Automations.
+- Official Fly.io account: `jimohvictor2007@gmail.com` is the sole admin/member of shared org `johnn-562` (verified 2026-12-28). It has access to the app, Sprite, `fly-machines` connector, tokens and both Sprite Automations. The original setup account was removed from the organization, its connector token was revoked, its Sprite tokens were revoked, and the updated connector/Sprite credentials now belong to the official account.
 - Launch: `fly launch --no-deploy --org personal --region fra --no-db --no-redis --no-object-storage --yes --name orbit-personal-agent --dockerfile Dockerfile --internal-port 3010 --auto-stop stop` → app created, `fly.toml` written and valid.
 - Volume + secrets: `fly volumes create orbit --region fra --size 1 --yes`; `fly secrets set --stage ORBIT_SESSION_SECRET=... ORBIT_INTERNAL_TOKEN=...` (generated, not committed).
 - Deploy: `fly deploy -a orbit-personal-agent` → **exit 0**, image size **127 MB**, machine `9080e60eead578` created in `fra`.
